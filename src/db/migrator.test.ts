@@ -46,7 +46,6 @@ describe("migrate", () => {
         "notification_log",
         "projects",
         "schema_migrations",
-        "search_index",
         "settings",
         "status_intervals",
         "tasks",

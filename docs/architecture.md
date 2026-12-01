@@ -48,7 +48,7 @@ The reasons:
 
 1. **Transactions.** `tauri-plugin-sql` runs on an sqlx connection _pool_. When `BEGIN`, the writes, and `COMMIT` go out as separate IPC calls, they can land on different connections, so multi-step transactions from JS are unreliable. Atomic history recording is central to this app, so this matters.
 2. **Testability.** Business logic lives in TypeScript and has to be tested against real SQLite. The services talk to an interface, so the same logic and the same migration files run under Vitest on Node's built-in `node:sqlite`, and in the app on rusqlite.
-3. **FTS5.** Bundled SQLite includes FTS5 for fast global search, with no dependency on the system SQLite.
+3. **Bundled SQLite.** No dependency on the system SQLite. (Search used FTS5 until 1.1; it now uses plain SQL that any SQLite-compatible engine runs, see §9.)
 
 ```ts
 // src/db/executor.ts (shape, not final code)
@@ -111,8 +111,9 @@ The schema leaves room for sync, but no sync is built:
 
 ## 9. Search
 
-- An FTS5 virtual table `search_index` covers task titles and descriptions, project names and descriptions, category names, and activity note bodies. Triggers keep it in sync, so it cannot drift from the source tables.
-- Queries use prefix matching (`term*`), are ranked with `bm25`, and are debounced at 120 ms.
+- Tasks, projects, categories and timeline notes each store a `search_text` column: the searchable text folded to lowercase without accents or punctuation, padded with spaces (`" cafe opening "`). The repositories write it in the same statement or transaction as the text it comes from (`src/db/search-text.ts`), and it is filled in after migration 0002 and after a restore.
+- A query matches when every word starts a word in the item: `search_text LIKE '% word%'`, with wildcards escaped. This replaced FTS5 in migration 0002 because FTS5 (and triggers) aren't available on every SQLite-compatible engine, notably Turso, which cloud sync will use. With 10,000 tasks a search takes about 8 ms.
+- Ranking (title matches outrank body matches, then active before archived), highlighting and snippets are TypeScript in `src/domain/search-text.ts`, with unit tests. Queries are debounced at 120 ms.
 - Structured filters (status, priority, project, category, due range, completion) are plain indexed SQL `WHERE` clauses. A typed `TaskFilter` object builds them.
 
 ## 10. Windows integration (Rust side)

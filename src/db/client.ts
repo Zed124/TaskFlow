@@ -1,6 +1,7 @@
 import { Database } from "./executor";
 import { migrate, type MigrateResult } from "./migrator";
 import { migrations } from "./migrations";
+import { backfillSearchText } from "./search-text";
 import { resetConnection, snapshotDatabase, tauriDriver } from "./drivers/tauri-driver";
 
 export interface DatabaseHandle {
@@ -27,6 +28,8 @@ export function openDatabase(): Promise<DatabaseHandle> {
         await snapshotDatabase(`pre-migration-v${fromVersion}-to-v${target}-${stamp}`);
       },
     });
+    // Rows written before search_text existed (migration 0002) get it once.
+    await backfillSearchText(db);
     return { db, migration };
   })();
   opening.catch(() => {

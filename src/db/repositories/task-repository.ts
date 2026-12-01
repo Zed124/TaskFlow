@@ -2,7 +2,9 @@ import type { Task, TaskListItem, TaskPriority, TaskStatus } from "@/domain/task
 import { NONE, type TaskFilter, type TaskSortField } from "@/domain/task-filter";
 import type { IsoInstant, LocalDate } from "@/lib/time";
 import type { SqlExecutor, SqlValue } from "../executor";
-import { placeholders, toFtsQuery, updateById } from "../sql";
+import { placeholders, updateById } from "../sql";
+import { refreshSearchText } from "../search-text";
+import { foldForSearch, searchClause, searchTokens } from "@/domain/search-text";
 
 type TaskRow = {
   id: string;
@@ -198,13 +200,16 @@ export function buildTaskWhere(filter: TaskFilter): { where: string; params: Sql
     params.push(filter.completed.to);
   }
 
-  const fts = filter.text ? toFtsQuery(filter.text) : null;
-  if (fts) {
-    // Matches the task's own text and the notes written on its timeline.
+  const tokens = filter.text ? searchTokens(filter.text) : [];
+  if (tokens.length > 0) {
+    // Matches the task's own text, or a note on its timeline (each must contain every word).
+    const own = searchClause("t.search_text", tokens);
+    const note = searchClause("n.search_text", tokens);
     clauses.push(
-      `t.id IN (SELECT task_id FROM search_index WHERE search_index MATCH ? AND task_id IS NOT NULL)`,
+      `((${own.sql}) OR t.id IN (SELECT n.task_id FROM activity_events n
+         WHERE n.event_type = 'note' AND ${note.sql}))`,
     );
-    params.push(fts);
+    params.push(...own.params, ...note.params);
   }
 
   return { where: `WHERE ${clauses.join(" AND ")}`, params };
@@ -216,8 +221,8 @@ export function createTaskRepository(db: SqlExecutor) {
       await db.execute(
         `INSERT INTO tasks (id, parent_id, project_id, category_id, title, description, notes, status,
            priority, due_date, due_time, remind_at, sort_order, status_changed_at, completed_at,
-           archived_at, created_at, updated_at, deleted_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           archived_at, created_at, updated_at, deleted_at, search_text)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           task.id,
           task.parentId,
@@ -238,6 +243,7 @@ export function createTaskRepository(db: SqlExecutor) {
           task.createdAt,
           task.updatedAt,
           task.deletedAt,
+          foldForSearch(task.title, task.description, task.notes),
         ],
       );
     },
@@ -248,6 +254,8 @@ export function createTaskRepository(db: SqlExecutor) {
         columns[UPDATABLE[key]] = value;
       }
       await updateById(db, "tasks", id, columns);
+      if ("title" in fields || "description" in fields || "notes" in fields)
+        await refreshSearchText(db, "tasks", id);
     },
 
     async get(id: string, options: { includeDeleted?: boolean } = {}): Promise<Task | null> {

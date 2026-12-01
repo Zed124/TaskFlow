@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Services } from "@/app/services";
 import { NONE } from "@/domain/task-filter";
-import { toFtsQuery } from "@/db/sql";
 import { HIT_END, HIT_START } from "@/db/repositories/search-repository";
 import { createTestServices, MINUTE } from "@/test/test-services";
 import type { createFixedClock } from "@/lib/time";
@@ -126,7 +125,48 @@ describe("global search", () => {
     for (const q of ['"', "AND", "OR NOT", "dentist)", "NEAR(", "*", "-"]) {
       await expect(services.search.search(q)).resolves.toBeInstanceOf(Array);
     }
-    expect(toFtsQuery('say "hi" now')).toBe('"say"* "hi"* "now"*');
-    expect(toFtsQuery("   ")).toBeNull();
+    expect(await services.search.search("   ")).toEqual([]);
+    expect((await services.search.search('"dent')).map((h) => h.kind)).toEqual(["task"]);
+  });
+
+  it("matches word starts, ignoring case and accents, and needs every word", async () => {
+    await seed();
+    await services.tasks.create({ title: "Café opening" });
+    expect((await services.search.search("CAFE")).map((h) => h.kind)).toEqual(["task"]);
+    expect(await services.search.search("afe")).toEqual([]); // not inside a word
+    expect(await services.search.search("quart rev")).toHaveLength(1); // title + description
+    expect(await services.search.search("quarterly milk")).toEqual([]);
+  });
+
+  it("follows renames, edited notes, deletes and restores", async () => {
+    const { report, groceries } = await seed();
+    await services.tasks.update(report.id, { title: "Annual summary" });
+    expect(await services.search.search("quarterly")).toEqual([]);
+    expect((await services.search.search("annual"))[0]).toMatchObject({ id: report.id });
+
+    const [note] = (await services.activity.listForTask(groceries.id)).filter(
+      (e) => e.eventType === "note",
+    );
+    await services.activity.editNote(note?.id ?? "", "Buy almond butter");
+    expect(await services.search.search("oat")).toEqual([]);
+    expect((await services.search.search("almond")).map((h) => h.kind)).toEqual(["note"]);
+
+    await services.tasks.delete(report.id);
+    expect(await services.search.search("annual")).toEqual([]);
+    await services.tasks.restore(report.id);
+    expect(await services.search.search("annual")).toHaveLength(1);
+  });
+
+  it("ranks title matches first and highlights them, with a snippet for body matches", async () => {
+    await services.tasks.create({ title: "Call about invoice", description: "" });
+    await services.tasks.create({ title: "Pay rent", description: "Attach the invoice copy" });
+    const hits = await services.search.search("invoice");
+    expect(hits.map((h) => h.kind === "task" && h.title)).toEqual([
+      `Call about ${HIT_START}invoice${HIT_END}`,
+      "Pay rent",
+    ]);
+    expect(hits[1]).toMatchObject({
+      snippet: `Attach the ${HIT_START}invoice${HIT_END} copy`,
+    });
   });
 });

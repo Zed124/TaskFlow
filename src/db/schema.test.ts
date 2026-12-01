@@ -4,7 +4,11 @@
  * break history (e.g. two open completions for one task).
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import type { Database } from "./executor";
+import { Database } from "./executor";
+import { createNodeDriver } from "./drivers/node-driver";
+import { migrate } from "./migrator";
+import { migrations } from "./migrations";
+import { backfillSearchText } from "./search-text";
 import { createTestDb } from "@/test/test-db";
 
 const T0 = "2026-11-26T09:00:00.000Z";
@@ -212,53 +216,49 @@ describe("categories", () => {
   });
 });
 
-describe("search index triggers", () => {
-  const search = (q: string) =>
-    db.select<{ entity_type: string; entity_id: string }>(
-      "SELECT entity_type, entity_id FROM search_index WHERE search_index MATCH ? ORDER BY entity_type",
-      [q],
+describe("search text (migration 0002)", () => {
+  it("replaces the FTS5 index and its triggers with search_text columns", async () => {
+    const objects = await db.select<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE name LIKE '%search%' ORDER BY name",
     );
-
-  it("indexes tasks, projects, categories and notes, and follows updates and soft deletes", async () => {
-    await insertTask("t1", { title: "Renew passport", description: "Bring photos" });
-    await db.execute(
-      "INSERT INTO projects (id, name, description, created_at, updated_at) VALUES ('p1', 'Travel', 'Passport and visas', ?, ?)",
-      [T0, T0],
-    );
-    await db.execute(
-      "INSERT INTO categories (id, name, created_at, updated_at) VALUES ('c1', 'Passport office', ?, ?)",
-      [T0, T0],
-    );
-    await db.execute(
-      "INSERT INTO activity_events (id, task_id, event_type, source, body, occurred_at) VALUES ('n1', 't1', 'note', 'user', 'Passport photos ready', ?)",
-      [T0],
-    );
-
-    expect((await search("passport*")).map((r) => r.entity_type)).toEqual([
-      "category",
-      "note",
-      "project",
-      "task",
-    ]);
-    expect(await search("photos")).toHaveLength(2);
-
-    await db.execute("UPDATE tasks SET title = 'Renew licence', description = '' WHERE id = 't1'");
-    expect((await search("licence")).map((r) => r.entity_id)).toEqual(["t1"]);
-    expect((await search("passport")).map((r) => r.entity_type)).toEqual([
-      "category",
-      "note",
-      "project",
-    ]);
-
-    await db.execute("UPDATE tasks SET deleted_at = ? WHERE id = 't1'", [T1]);
-    expect(await search("licence")).toHaveLength(0);
-
-    await db.execute("UPDATE tasks SET deleted_at = NULL WHERE id = 't1'");
-    expect(await search("licence")).toHaveLength(1);
+    expect(objects).toEqual([]);
+    for (const table of ["tasks", "projects", "categories", "activity_events"]) {
+      const cols = await db.select<{ name: string }>(
+        `SELECT name FROM pragma_table_info('${table}')`,
+      );
+      expect(
+        cols.map((c) => c.name),
+        table,
+      ).toContain("search_text");
+    }
   });
 
-  it("matches without diacritics", async () => {
-    await insertTask("t1", { title: "Café opening" });
-    expect(await search("cafe")).toHaveLength(1);
+  it("fills search_text for rows written before the migration", async () => {
+    const old = new Database(createNodeDriver());
+    await migrate(old, migrations.slice(0, 1));
+    await old.execute(
+      "INSERT INTO tasks (id, title, description, status, status_changed_at, created_at, updated_at) VALUES ('t1', 'Café opening', 'Bring keys', 'todo', ?, ?, ?)",
+      [T0, T0, T0],
+    );
+    await old.execute(
+      "INSERT INTO activity_events (id, task_id, event_type, source, body, occurred_at) VALUES ('n1', 't1', 'note', 'user', 'Ask Zoë', ?)",
+      [T0],
+    );
+    await old.execute(
+      "INSERT INTO activity_events (id, task_id, event_type, source, occurred_at) VALUES ('e1', 't1', 'created', 'system', ?)",
+      [T0],
+    );
+    await migrate(old, migrations);
+    expect(await backfillSearchText(old)).toBe(2);
+
+    const rows = await old.select<{ id: string; search_text: string }>(
+      "SELECT id, search_text FROM tasks UNION ALL SELECT id, search_text FROM activity_events ORDER BY id",
+    );
+    expect(rows).toEqual([
+      { id: "e1", search_text: "" },
+      { id: "n1", search_text: " ask zoe " },
+      { id: "t1", search_text: " cafe opening bring keys " },
+    ]);
+    expect(await backfillSearchText(old)).toBe(0);
   });
 });

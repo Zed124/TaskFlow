@@ -3,6 +3,8 @@ import type { EntityColor } from "@/domain/colors";
 import type { IsoInstant } from "@/lib/time";
 import type { SqlExecutor, SqlValue } from "../executor";
 import { updateById } from "../sql";
+import { refreshSearchText } from "../search-text";
+import { foldForSearch } from "@/domain/search-text";
 
 type CategoryRow = {
   id: string;
@@ -48,9 +50,20 @@ export function createCategoryRepository(db: SqlExecutor) {
   return {
     async insert(c: Category): Promise<void> {
       await db.execute(
-        `INSERT INTO categories (id, name, color, sort_order, archived_at, created_at, updated_at, deleted_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [c.id, c.name, c.color, c.sortOrder, c.archivedAt, c.createdAt, c.updatedAt, c.deletedAt],
+        `INSERT INTO categories (id, name, color, sort_order, archived_at, created_at, updated_at, deleted_at,
+           search_text)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          c.id,
+          c.name,
+          c.color,
+          c.sortOrder,
+          c.archivedAt,
+          c.createdAt,
+          c.updatedAt,
+          c.deletedAt,
+          foldForSearch(c.name),
+        ],
       );
     },
 
@@ -60,6 +73,7 @@ export function createCategoryRepository(db: SqlExecutor) {
         columns[UPDATABLE[key]] = value;
       }
       await updateById(db, "categories", id, columns);
+      if ("name" in fields) await refreshSearchText(db, "categories", id);
     },
 
     async get(id: string, options: { includeDeleted?: boolean } = {}): Promise<Category | null> {

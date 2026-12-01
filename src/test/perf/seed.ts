@@ -1,5 +1,6 @@
 import type { SqlExecutor } from "@/db/executor";
 import { newId } from "@/lib/ids";
+import { backfillSearchText } from "@/db/search-text";
 
 /**
  * Bulk-seeds a realistic dataset straight into SQL (fast enough for 10k+ tasks): projects,
@@ -212,4 +213,5 @@ export async function seedLargeDataset(
       }
     }
   });
+  await backfillSearchText(db);
 }

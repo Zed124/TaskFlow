@@ -3,6 +3,8 @@ import type { Project, ProjectProgress, ProjectWithProgress } from "@/domain/pro
 import type { IsoInstant } from "@/lib/time";
 import type { SqlExecutor, SqlValue } from "../executor";
 import { updateById } from "../sql";
+import { refreshSearchText } from "../search-text";
+import { foldForSearch } from "@/domain/search-text";
 
 type ProjectRow = {
   id: string;
@@ -84,8 +86,9 @@ export function createProjectRepository(db: SqlExecutor) {
   return {
     async insert(p: Project): Promise<void> {
       await db.execute(
-        `INSERT INTO projects (id, name, description, color, sort_order, archived_at, created_at, updated_at, deleted_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO projects (id, name, description, color, sort_order, archived_at, created_at, updated_at, deleted_at,
+           search_text)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           p.id,
           p.name,
@@ -96,6 +99,7 @@ export function createProjectRepository(db: SqlExecutor) {
           p.createdAt,
           p.updatedAt,
           p.deletedAt,
+          foldForSearch(p.name, p.description),
         ],
       );
     },
@@ -106,6 +110,7 @@ export function createProjectRepository(db: SqlExecutor) {
         columns[UPDATABLE[key]] = value;
       }
       await updateById(db, "projects", id, columns);
+      if ("name" in fields || "description" in fields) await refreshSearchText(db, "projects", id);
     },
 
     async get(id: string, options: { includeDeleted?: boolean } = {}): Promise<Project | null> {

@@ -27,18 +27,3 @@ export async function updateById(
 export function placeholders(count: number): string {
   return Array.from({ length: count }, () => "?").join(", ");
 }
-
-/**
- * Turns free text into a safe FTS5 query: every token is quoted (so operators like
- * AND/NEAR/- are treated literally) and prefix-matched. Returns null when nothing is searchable.
- */
-export function toFtsQuery(text: string): string | null {
-  const tokens = text
-    .normalize("NFKC")
-    .split(/\s+/)
-    .map((t) => t.replace(/"/g, "").trim())
-    .filter((t) => t.length > 0)
-    .slice(0, 12);
-  if (tokens.length === 0) return null;
-  return tokens.map((t) => `"${t}"*`).join(" ");
-}

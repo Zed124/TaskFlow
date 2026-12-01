@@ -4,6 +4,10 @@ import { createTestDb } from "@/test/test-db";
 import { createTestServices, MINUTE } from "@/test/test-services";
 import { backupFileName, backupsToPrune, isBackupDue, validateBackup } from "@/domain/backup";
 import { csvField, toCsv } from "./csv-export";
+import { migrations } from "@/db/migrations";
+
+/** The schema version this build writes (the newest migration). */
+const SCHEMA = migrations.length;
 
 async function seedRichData() {
   const ctx = await createTestServices();
@@ -36,7 +40,7 @@ describe("backup export and restore", () => {
   it("round-trips everything losslessly into an empty database", async () => {
     const { services } = await seedRichData();
     const doc = await services.backup.exportDocument();
-    const validated = validateBackup(JSON.parse(JSON.stringify(doc)), 1);
+    const validated = validateBackup(JSON.parse(JSON.stringify(doc)), SCHEMA);
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
     expect(validated.summary.counts).toMatchObject({
@@ -52,7 +56,7 @@ describe("backup export and restore", () => {
     const again = await target.backup.exportDocument();
     expect(again.data).toEqual(doc.data);
 
-    // Derived state works after restore: search index rebuilt, history intact.
+    // Derived state works after restore: search text rebuilt, history intact.
     expect((await target.search.search("walls")).map((h) => h.kind)).toEqual(["note"]);
     expect((await target.settings.getAll())["ui.accent"]).toBe("teal");
     const details = await target.tasks.list({ anyLevel: true, includeArchived: true });
@@ -91,17 +95,17 @@ describe("backup export and restore", () => {
       data: { tasks: { project_id: string | null }[] };
     };
 
-    expect(validateBackup({ hello: "world" }, 1)).toEqual({
+    expect(validateBackup({ hello: "world" }, SCHEMA)).toEqual({
       ok: false,
       errors: ["This file is not a TaskFlow backup."],
     });
-    expect(validateBackup({ ...doc, formatVersion: 99 }, 1).ok).toBe(false);
-    const newer = validateBackup({ ...doc, schemaVersion: 2 }, 1);
+    expect(validateBackup({ ...doc, formatVersion: 99 }, SCHEMA).ok).toBe(false);
+    const newer = validateBackup({ ...doc, schemaVersion: SCHEMA + 1 }, SCHEMA);
     expect(!newer.ok && newer.errors[0]).toMatch(/newer TaskFlow/);
 
     const dangling = structuredClone(doc);
     dangling.data.tasks[0]!.project_id = "missing-project";
-    const result = validateBackup(dangling, 1);
+    const result = validateBackup(dangling, SCHEMA);
     expect(!result.ok && result.errors.join(" ")).toMatch(/unknown project missing-project/);
   });
 });

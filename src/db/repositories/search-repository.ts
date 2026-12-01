@@ -1,6 +1,6 @@
 import type { TaskStatus } from "@/domain/task";
 import type { SqlExecutor } from "../executor";
-import { toFtsQuery } from "../sql";
+import { highlight, relevance, searchClause, searchTokens, snippet } from "@/domain/search-text";
 
 /** Markers wrapped around matched text in snippets (private-use characters never typed by users). */
 export const HIT_START = "\u{E000}";
@@ -21,89 +21,105 @@ export type SearchHit =
   | { kind: "note"; id: string; taskId: string; taskTitle: string; snippet: string };
 
 type HitRow = {
-  entity_type: "task" | "project" | "category" | "note";
-  entity_id: string;
+  kind: "task" | "project" | "category" | "note";
+  id: string;
   task_id: string | null;
-  title_hl: string;
-  snippet: string;
-  rank: number;
-  task_title: string | null;
-  task_status: TaskStatus | null;
-  task_archived: string | null;
+  title: string;
+  body: string;
+  status: TaskStatus | null;
+  archived_at: string | null;
   parent_title: string | null;
-  project_archived: string | null;
-  note_task_title: string | null;
-  note_task_deleted: string | null;
 };
+
+/** Rows read before ranking; far more than anyone scrolls through in the palette. */
+const CANDIDATES = 500;
 
 export function createSearchRepository(db: SqlExecutor) {
   return {
-    /** Ranked global search across tasks, projects, categories and timeline notes. */
+    /**
+     * Ranked global search across tasks, projects, categories and timeline notes. Every word of
+     * the query must start a word in the item (accents and case ignored). Ranked in TypeScript:
+     * title matches outrank body matches (see `relevance`).
+     */
     async search(text: string, limit = 30): Promise<SearchHit[]> {
-      const query = toFtsQuery(text);
-      if (!query) return [];
+      const tokens = searchTokens(text);
+      if (tokens.length === 0) return [];
+      const t = searchClause("t.search_text", tokens);
+      const p = searchClause("p.search_text", tokens);
+      const c = searchClause("c.search_text", tokens);
+      const n = searchClause("n.search_text", tokens);
       const rows = await db.select<HitRow>(
-        `SELECT s.entity_type, s.entity_id, s.task_id,
-           highlight(search_index, 3, ?, ?) AS title_hl,
-           snippet(search_index, 4, ?, ?, '…', 12) AS snippet,
-           bm25(search_index, 0, 0, 0, 8.0, 1.0) AS rank,
-           t.title AS task_title, t.status AS task_status, t.archived_at AS task_archived,
-           pt.title AS parent_title,
-           p.archived_at AS project_archived,
-           nt.title AS note_task_title, nt.deleted_at AS note_task_deleted
-         FROM search_index s
-         LEFT JOIN tasks t ON s.entity_type = 'task' AND t.id = s.entity_id
-         LEFT JOIN tasks pt ON pt.id = t.parent_id
-         LEFT JOIN projects p ON s.entity_type = 'project' AND p.id = s.entity_id
-         LEFT JOIN tasks nt ON s.entity_type = 'note' AND nt.id = s.task_id
-         WHERE search_index MATCH ?
-         ORDER BY rank
+        `SELECT 'task' AS kind, t.id, t.id AS task_id, t.title,
+                t.description || char(10) || t.notes AS body,
+                t.status, t.archived_at, pt.title AS parent_title
+           FROM tasks t LEFT JOIN tasks pt ON pt.id = t.parent_id
+          WHERE t.deleted_at IS NULL AND ${t.sql}
+         UNION ALL
+         SELECT 'project', p.id, NULL, p.name, p.description, NULL, p.archived_at, NULL
+           FROM projects p
+          WHERE p.deleted_at IS NULL AND ${p.sql}
+         UNION ALL
+         SELECT 'category', c.id, NULL, c.name, '', NULL, NULL, NULL
+           FROM categories c
+          WHERE c.deleted_at IS NULL AND ${c.sql}
+         UNION ALL
+         -- Notes on deleted tasks stay in history but are not search results.
+         SELECT 'note', n.id, n.task_id, nt.title, n.body, NULL, NULL, NULL
+           FROM activity_events n JOIN tasks nt ON nt.id = n.task_id AND nt.deleted_at IS NULL
+          WHERE n.event_type = 'note' AND ${n.sql}
          LIMIT ?`,
-        [HIT_START, HIT_END, HIT_START, HIT_END, query, limit],
+        [...t.params, ...p.params, ...c.params, ...n.params, CANDIDATES],
       );
 
-      const hits: SearchHit[] = [];
-      for (const r of rows) {
-        switch (r.entity_type) {
+      const ranked = rows
+        .map((r) => ({
+          r,
+          // For notes the task title is only context; the note text counts as body.
+          score: relevance(r.kind === "note" ? "" : r.title, r.body, tokens),
+        }))
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            // Equal relevance: active before archived, then shorter (more specific) titles.
+            Number(a.r.archived_at !== null) - Number(b.r.archived_at !== null) ||
+            a.r.title.length - b.r.title.length,
+        )
+        .slice(0, limit);
+
+      const mark = (value: string) => highlight(value, tokens, HIT_START, HIT_END);
+      const cut = (value: string) => snippet(value, tokens, HIT_START, HIT_END);
+      return ranked.map(({ r }): SearchHit => {
+        switch (r.kind) {
           case "task":
-            if (r.task_status === null) break;
-            hits.push({
+            return {
               kind: "task",
-              id: r.entity_id,
-              title: r.title_hl,
-              snippet: r.snippet,
-              status: r.task_status,
-              archived: r.task_archived !== null,
+              id: r.id,
+              title: mark(r.title),
+              snippet: cut(r.body),
+              status: r.status ?? "todo",
+              archived: r.archived_at !== null,
               parentTitle: r.parent_title,
-            });
-            break;
+            };
           case "project":
-            hits.push({
+            return {
               kind: "project",
-              id: r.entity_id,
-              title: r.title_hl,
-              snippet: r.snippet,
-              archived: r.project_archived !== null,
-            });
-            break;
+              id: r.id,
+              title: mark(r.title),
+              snippet: cut(r.body),
+              archived: r.archived_at !== null,
+            };
           case "category":
-            hits.push({ kind: "category", id: r.entity_id, title: r.title_hl });
-            break;
+            return { kind: "category", id: r.id, title: mark(r.title) };
           case "note":
-            // Notes on deleted tasks stay in history but are not search results.
-            if (r.task_id && r.note_task_title !== null && r.note_task_deleted === null) {
-              hits.push({
-                kind: "note",
-                id: r.entity_id,
-                taskId: r.task_id,
-                taskTitle: r.note_task_title,
-                snippet: r.snippet,
-              });
-            }
-            break;
+            return {
+              kind: "note",
+              id: r.id,
+              taskId: r.task_id ?? "",
+              taskTitle: r.title,
+              snippet: cut(r.body),
+            };
         }
-      }
-      return hits;
+      });
     },
   };
 }

@@ -1,4 +1,5 @@
 import type { SqlExecutor, SqlValue } from "@/db/executor";
+import { backfillSearchText } from "@/db/search-text";
 import {
   BACKUP_FORMAT,
   BACKUP_FORMAT_VERSION,
@@ -65,6 +66,8 @@ export function createBackupService(
             );
           }
         }
+        // Backups don't carry the derived search text.
+        await backfillSearchText(tx);
       });
     },
 

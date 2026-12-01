@@ -22,7 +22,7 @@ activity_events  completion_events  status_intervals  work_sessions  notificatio
                                                          │ 1
                                                          *
                                                     work_segments
-settings (key/value) · backup_runs · schema_migrations · search_index (FTS5)
+settings (key/value) · backup_runs · schema_migrations
 ```
 
 ## 3. Key decisions
@@ -38,7 +38,7 @@ settings (key/value) · backup_runs · schema_migrations · search_index (FTS5)
 | D7  | `completed_on` (local date) is stored on each completion                                                                                                                 | Convert UTC→local at query time | Day/week/month analytics stay stable regardless of time-zone changes, and the SQL is simple.                                                                                              |
 | D8  | **Settings are key/value with JSON values**, validated by a Zod schema in TS. Backup config lives in settings under `backup.*`, and run history in `backup_runs`         | A wide settings table           | Adding a setting needs no migration. Types are enforced in one place.                                                                                                                     |
 | D9  | `sort_order REAL` (fractional ordering)                                                                                                                                  | Integer positions               | A Kanban drop updates only one row (midpoint between neighbours). Values are renormalized occasionally.                                                                                   |
-| D10 | FTS5 `search_index` kept in sync by triggers                                                                                                                             | LIKE queries                    | Fast as the DB grows, and triggers guarantee consistency.                                                                                                                                 |
+| D10 | A folded `search_text` column per searchable table, matched with `LIKE '% word%'` (since migration 0002; was an FTS5 index with triggers)                                | FTS5 virtual table + triggers   | Runs on every SQLite-compatible engine (Turso has no FTS5), handles accents and word prefixes, and stays about 8 ms at 10k tasks. Repositories keep it current; restore re-fills it.      |
 
 ## 4. Draft DDL (`0001_initial.sql`)
 
@@ -207,17 +207,10 @@ CREATE TABLE backup_runs (
 );
 CREATE INDEX ix_backup_runs_started ON backup_runs(started_at);
 
-CREATE VIRTUAL TABLE search_index USING fts5(
-  entity_type UNINDEXED,                   -- 'task' | 'project' | 'category' | 'note'
-  entity_id   UNINDEXED,
-  task_id     UNINDEXED,                   -- for notes: the owning task
-  title,
-  body,
-  tokenize = 'unicode61 remove_diacritics 2'
-);
--- + AFTER INSERT/UPDATE/DELETE triggers on tasks, projects, categories and
---   activity_events (event_type='note') that keep search_index in sync and drop
---   rows whose deleted_at becomes non-null.
+-- Migration 0002 dropped the FTS5 search_index and its triggers, and added
+--   search_text TEXT NOT NULL DEFAULT ''
+-- to tasks, projects, categories and activity_events (notes only). It holds the
+-- folded text (" cafe opening bring keys ") written by the repositories.
 ```
 
 ## 5. Event types (initial set)

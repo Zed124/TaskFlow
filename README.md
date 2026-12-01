@@ -210,7 +210,7 @@ flowchart LR
     Hooks --> Services["Services<br/>validation, history, undo"]
     Services --> Repos["Repositories<br/>typed SQL"]
     Repos --> Bridge["Tauri bridge<br/>Rust + rusqlite"]
-    Bridge --> DB[("SQLite<br/>WAL + FTS5")]
+    Bridge --> DB[("SQLite<br/>WAL")]
 ```
 
 - **The UI never touches SQL.** Pages call hooks, hooks call services, services call repositories.

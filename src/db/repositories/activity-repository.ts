@@ -10,6 +10,7 @@ import {
 } from "@/domain/activity";
 import type { IsoInstant } from "@/lib/time";
 import type { SqlExecutor, SqlValue } from "../executor";
+import { foldForSearch } from "@/domain/search-text";
 
 type ActivityRow = {
   id: string;
@@ -81,8 +82,8 @@ export function createActivityRepository(db: SqlExecutor) {
       const { subject } = event;
       await db.execute(
         `INSERT INTO activity_events (id, task_id, project_id, category_id, event_type, source, body,
-           payload, group_id, occurred_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           payload, group_id, occurred_at, search_text)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           event.id,
           subject.kind === "task" ? subject.id : null,
@@ -94,6 +95,7 @@ export function createActivityRepository(db: SqlExecutor) {
           JSON.stringify(payload),
           event.groupId ?? null,
           event.occurredAt,
+          event.eventType === "note" ? foldForSearch(event.body) : "",
         ],
       );
     },
@@ -161,8 +163,9 @@ export function createActivityRepository(db: SqlExecutor) {
 
     async updateNoteBody(id: string, body: string, at: IsoInstant): Promise<void> {
       await db.execute(
-        "UPDATE activity_events SET body = ?, edited_at = ? WHERE id = ? AND event_type = 'note'",
-        [body, at, id],
+        `UPDATE activity_events SET body = ?, edited_at = ?, search_text = ?
+         WHERE id = ? AND event_type = 'note'`,
+        [body, at, foldForSearch(body), id],
       );
     },
   };
