@@ -27,6 +27,15 @@ Details:
   and the saved sign-in is kept in Windows Credential Manager.
 - Settings (theme, notifications, backups) stay per PC.
 
+## Smaller improvements
+
+- Every task row shows when the task was opened ("Opened Nov 21") or, once closed, when
+  ("Done 14:05", "Done Yesterday"). Hover for the exact times. The task panel shows
+  "Completed …" next to "Created …".
+- **All tasks** now lists by status: in progress first, then to do, then completed (most recent
+  first) and cancelled. The other sort options are still in the sort menu, which has a new
+  **Status** option.
+
 ## Upgrading
 
 Run `TaskFlow_1.2.0_x64-setup.exe` over your existing install. Your tasks, history and settings

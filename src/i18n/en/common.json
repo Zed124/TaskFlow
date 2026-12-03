@@ -135,6 +135,7 @@
       "count_other": "{{count}} tasks"
     },
     "sort": {
+      "status": "Status",
       "created": "Newest first",
       "updated": "Recently updated",
       "due": "Due date",
@@ -193,6 +194,14 @@
       "deleted": "Task deleted",
       "archived": "Task archived",
       "restored": "Task restored"
+    },
+    "stamp": {
+      "opened": "Opened {{date}}",
+      "done": "Done {{date}}",
+      "cancelled": "Cancelled {{date}}",
+      "openedFull": "Opened {{date}}",
+      "doneFull": "Completed {{date}}",
+      "cancelledFull": "Cancelled {{date}}"
     }
   },
   "activity": {

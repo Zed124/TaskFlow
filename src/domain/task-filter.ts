@@ -2,6 +2,7 @@ import type { IsoInstant, LocalDate } from "@/lib/time";
 import type { TaskPriority, TaskStatus } from "./task";
 
 export const TASK_SORT_FIELDS = [
+  "status",
   "manual",
   "due",
   "priority",

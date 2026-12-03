@@ -120,6 +120,15 @@ function TaskDrawerBody({ details }: { details: TaskDetails }) {
         />
         <p className="mt-1 text-xs text-fg-subtle">
           {t("tasks.drawer.created", { date: formatInstant(task.createdAt) })}
+          {(task.status === "completed" || task.status === "cancelled") && (
+            <>
+              {" · "}
+              {t(
+                task.status === "completed" ? "tasks.stamp.doneFull" : "tasks.stamp.cancelledFull",
+                { date: formatInstant(task.completedAt ?? task.statusChangedAt) },
+              )}
+            </>
+          )}
           {task.archivedAt && <> · {t("common.archived")}</>}
         </p>
       </div>

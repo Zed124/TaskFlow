@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeDue, formatDuration, parseLocalDate } from "./format";
+import { describeDue, formatDuration, formatStamp, parseLocalDate } from "./format";
 
 const words = { today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday", none: "No date" };
 const today = new Date(2026, 10, 26, 15, 30); // Thu, Nov 26 2026, local afternoon
@@ -37,5 +37,14 @@ describe("formatDuration", () => {
     expect(formatDuration(3 * 3_600_000 + 5 * 60_000)).toBe("3h 05m");
     expect(formatDuration(52 * 3_600_000)).toBe("2d 4h");
     expect(formatDuration(-5)).toBe("0s");
+  });
+});
+
+describe("formatStamp", () => {
+  it("shows the time today, Yesterday, then a short date", () => {
+    expect(formatStamp(new Date(2026, 10, 26, 9, 5).toISOString(), today)).toBe("09:05");
+    expect(formatStamp(new Date(2026, 10, 25, 22, 0).toISOString(), today)).toBe("Yesterday");
+    expect(formatStamp(new Date(2026, 10, 3, 12, 0).toISOString(), today)).toBe("Nov 3");
+    expect(formatStamp(new Date(2025, 0, 2, 12, 0).toISOString(), today)).toBe("Jan 2, 2025");
   });
 });

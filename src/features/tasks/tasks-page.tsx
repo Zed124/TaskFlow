@@ -16,7 +16,7 @@ export function TasksPage() {
 
 function TasksView({ initialCategory }: { initialCategory: string | null }) {
   const [filter, setFilter] = useState<TaskFilter>(() => ({
-    sort: { field: "created", direction: "desc" },
+    sort: { field: "status", direction: "asc" },
     ...(initialCategory ? { categoryIds: [initialCategory] } : {}),
   }));
   const openCreate = useUiStore((s) => s.openCreateTask);

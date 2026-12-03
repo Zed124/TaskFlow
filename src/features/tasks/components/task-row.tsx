@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Archive, ListTree } from "lucide-react";
 import type { TaskListItem, TaskStatus } from "@/domain/task";
 import { cn } from "@/lib/cn";
+import { formatInstant, formatStamp } from "@/lib/format";
 import { ColorDot } from "@/components/ui/color-dot";
 import { PriorityIcon } from "./priority-icon";
 import { StatusToggle } from "./status-toggle";
@@ -17,6 +18,22 @@ interface TaskRowProps {
 export function TaskRow({ task, onOpen, onStatusChange, showProject = true }: TaskRowProps) {
   const { t } = useTranslation();
   const closed = task.status === "completed" || task.status === "cancelled";
+  // When it was opened (created) and, once done or cancelled, when it was closed.
+  const closedAt = closed ? (task.completedAt ?? task.statusChangedAt) : null;
+  const stamp = closedAt
+    ? t(task.status === "completed" ? "tasks.stamp.done" : "tasks.stamp.cancelled", {
+        date: formatStamp(closedAt),
+      })
+    : t("tasks.stamp.opened", { date: formatStamp(task.createdAt) });
+  const stampFull = [
+    t("tasks.stamp.openedFull", { date: formatInstant(task.createdAt) }),
+    closedAt &&
+      t(task.status === "completed" ? "tasks.stamp.doneFull" : "tasks.stamp.cancelledFull", {
+        date: formatInstant(closedAt),
+      }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     // The row is clickable with the mouse; for keyboard and screen readers the title is the
@@ -75,6 +92,15 @@ export function TaskRow({ task, onOpen, onStatusChange, showProject = true }: Ta
           {task.projectName}
         </span>
       )}
+      <span
+        title={stampFull}
+        className={cn(
+          "hidden w-28 shrink-0 truncate text-end text-xs tabular-nums sm:inline",
+          closed ? "text-fg-muted" : "text-fg-subtle",
+        )}
+      >
+        {stamp}
+      </span>
       <DueLabel
         dueDate={task.dueDate}
         dueTime={task.dueTime}

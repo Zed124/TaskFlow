@@ -189,3 +189,31 @@ describe("bulk archiving", () => {
     ]);
   });
 });
+
+describe("status sort (All tasks default)", () => {
+  it("lists in progress, then to do, then completed, then cancelled", async () => {
+    const make = async (title: string) => (await services.tasks.create({ title })).id;
+    const doneOld = await make("Done earlier");
+    await make("Todo older");
+    const cancelled = await make("Cancelled");
+    clock.advance(HOUR);
+    const progress = await make("In progress");
+    const doneNew = await make("Done later");
+    await make("Todo newer");
+    await services.tasks.setStatus(doneOld, "completed");
+    await services.tasks.setStatus(cancelled, "cancelled");
+    await services.tasks.setStatus(progress, "in_progress");
+    clock.advance(HOUR);
+    await services.tasks.setStatus(doneNew, "completed");
+
+    const list = await services.tasks.list({ sort: { field: "status", direction: "asc" } });
+    expect(titles(list)).toEqual([
+      "In progress",
+      "Todo newer",
+      "Todo older",
+      "Done later",
+      "Done earlier",
+      "Cancelled",
+    ]);
+  });
+});

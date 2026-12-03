@@ -111,6 +111,11 @@ const UPDATABLE = {
 export type TaskColumns = { -readonly [K in keyof typeof UPDATABLE]?: Task[K] };
 
 const SORT_SQL: Record<TaskSortField, (dir: "ASC" | "DESC") => string> = {
+  // In progress, then to do, then completed, then cancelled. Open tasks newest first; closed
+  // ones most recently closed first.
+  status: (d) =>
+    `CASE t.status WHEN 'in_progress' THEN 0 WHEN 'todo' THEN 1 WHEN 'completed' THEN 2 ELSE 3 END ${d},
+     CASE WHEN t.status IN ('completed', 'cancelled') THEN t.status_changed_at ELSE t.created_at END DESC`,
   manual: (d) => `t.sort_order ${d}, t.created_at DESC`,
   // Undated tasks always go last, whatever the direction.
   due: (d) =>

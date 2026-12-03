@@ -50,6 +50,15 @@ export function formatInstant(iso: string, now: Date = new Date()): string {
   return format(date, isSameYear(date, now) ? "EEE, MMM d, HH:mm" : "EEE, MMM d yyyy, HH:mm");
 }
 
+/** Compact moment for list rows: "14:05" today, "Yesterday", "Dec 3", or "Dec 3, 2025". */
+export function formatStamp(iso: string, now: Date = new Date()): string {
+  const date = parseISO(iso);
+  const diff = differenceInCalendarDays(now, date);
+  if (diff === 0) return format(date, "HH:mm");
+  if (diff === 1) return "Yesterday";
+  return format(date, isSameYear(date, now) ? "MMM d" : "MMM d, yyyy");
+}
+
 export function formatDayHeading(iso: string, now: Date = new Date()): string {
   const date = parseISO(iso);
   const diff = differenceInCalendarDays(now, date);

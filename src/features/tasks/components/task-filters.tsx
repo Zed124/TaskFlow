@@ -230,7 +230,8 @@ export function TaskFilters({ filter, onChange, hideProject, count, actions }: T
             onValueChange={(field) => {
               const f = field as TaskSortField;
               // Sensible default direction per field.
-              const direction = f === "due" || f === "title" || f === "manual" ? "asc" : "desc";
+              const direction =
+                f === "due" || f === "title" || f === "manual" || f === "status" ? "asc" : "desc";
               set({ sort: { field: f, direction } });
             }}
           >
