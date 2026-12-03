@@ -15,6 +15,7 @@ Your tasks can now follow you to every PC. On first launch TaskFlow asks how you
 Details:
 
 - New accounts confirm their email address with a link. **Forgot password?** sends a reset email.
+  Both links open a TaskFlow page to confirm the email or choose a new password.
 - Signing in on a PC that already has tasks asks whether to **combine** them with your account or
   **use only your account's tasks** (a safety copy of this PC's data is kept either way).
 - If the same task is edited on two PCs, the later edit wins. Edits to different tasks always
