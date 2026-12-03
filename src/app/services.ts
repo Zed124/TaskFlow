@@ -13,6 +13,7 @@ import { createBackupService } from "@/features/backup/backup-service";
 import { exportTasksCsv } from "@/features/backup/csv-export";
 import { migrations } from "@/db/migrations";
 import { systemClock, type Clock } from "@/lib/time";
+import { createAccountStateService } from "@/features/account/account-state";
 
 /**
  * Composition root (like DI registration in Program.cs). Every feature service is created here
@@ -30,6 +31,7 @@ export function createServices(db: SqlExecutor, clock: Clock = systemClock) {
     timer: createTimerService(db, clock),
     analytics: createAnalyticsService(db, clock),
     notifications: createNotificationService(db, clock),
+    account: createAccountStateService(db),
     backup: {
       ...createBackupService(db, clock, {
         schemaVersion: migrations.at(-1)?.version ?? 0,

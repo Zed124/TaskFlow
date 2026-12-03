@@ -4,7 +4,7 @@ Guidance for AI coding agents (Codex, Claude Code) and humans working on this re
 
 ## What this is
 
-TaskFlow is a local-first personal task manager for **Windows**, built on Tauri 2 + React + TypeScript + Vite + Tailwind v4 + SQLite. It runs fully offline, with no backend server, no cloud sync, and no embedded AI.
+TaskFlow is a local-first personal task manager for **Windows**, built on Tauri 2 + React + TypeScript + Vite + Tailwind v4 + SQLite. It works fully offline. Optional accounts (Firebase email + password) sync each account's data through its own Turso cloud database; guests keep everything on the device. No embedded AI.
 
 Read before substantial work:
 
@@ -49,12 +49,13 @@ src/
                   tasks, projects, categories, activity, search (+ command palette), dashboard (stats),
                   views (smart lists, board, calendar, timeline), time-tracking (timer), analytics,
                   notifications, system (desktop hooks), backup (export/restore/CSV/scheduler),
-                  onboarding.
+                  onboarding, account (sign-in screen, account manager, Firebase/broker clients),
+                  sync (change tracking → cloud: sync-engine.ts, remote.ts, tables.ts).
   domain/         pure types, Zod schemas, rules — no I/O (task, project, category, activity,
                   task-filter, smart-lists, quick-add, dashboard, durations, colors, settings)
   db/             executor.ts (SqlExecutor + Database), drivers/ (tauri, node-test), migrator.ts,
                   migrations/NNNN_name.sql, repositories/ (one per aggregate + index.ts), sql.ts
-                  (updateById, toFtsQuery), client.ts (app bootstrap)
+                  (updateById), search-text.ts, client.ts (app bootstrap)
   platform/       desktop.ts — typed wrappers for lifecycle/tray events, autostart, notifications
                   (no-ops outside Tauri)
   lib/            time.ts, ids.ts, errors.ts, validation.ts, format.ts, mutex.ts, cn.ts
@@ -96,7 +97,9 @@ Views: every list is a `TaskFilter` (see `domain/smart-lists.ts`); add a view by
 not a new query. Board moves go through `tasks.move` (status + position in one transaction).
 Task drawer: open any task with `useTaskDrawer().open(id)` (it sets `?task=<id>`).
 Adding a migration: create `src/db/migrations/NNNN_name.sql` (the next number) and extend `src/db/schema.test.ts`.
-Search: no FTS5 and no triggers (keep the SQL runnable on Turso). Tasks, projects, categories and notes carry a folded `search_text` that the repositories write with the text (`foldForSearch`, or `refreshSearchText` after an update). A new searchable field must feed it, and any bulk insert outside the repositories must call `backfillSearchText`.
+Search: no FTS5 (keep the SQL runnable on any SQLite engine). Tasks, projects, categories and notes carry a folded `search_text` that the repositories write with the text (`foldForSearch`, or `refreshSearchText` after an update). A new searchable field must feed it, and any bulk insert outside the repositories must call `backfillSearchText`.
+
+Sync: every table in `features/sync/tables.ts` (`SYNCED_TABLES`) has a TEXT `id` primary key and three change-tracking triggers (migration 0003) that queue the row in `sync_outbox`. A new user-data table must join that list, get its triggers in a migration, and be covered by a sync test. Columns computed locally go in `DERIVED_COLUMNS`. Writes that must _not_ sync (applying pulled rows, clearing data on sign-out) run with `sync_state.applying = 1`. These triggers are the only triggers in the schema; don't add others. Change stamps come from SQLite's clock (`SQL_NOW_MS`), never JavaScript's. Account mode lives in `sync_state`, not settings (backups restore settings). Secrets (the Firebase refresh token) go only to the OS credential store (`platform/credentials.ts`), never the DB or files.
 Design tokens: use `bg-canvas/surface/raised/overlay/well/card`, `text-fg/fg-muted/fg-subtle`, `border-line/line-strong`, `bg-scrim`, and `accent`, `accent-soft` and `accent-text`. Never use raw hex in components (the accent swatches on the Settings page and the theme previews from `domain/themes.ts` are the documented exceptions). Project/category colors (`entityColor`) and chart series (`SERIES`) are CSS variables, so they follow the theme.
 Themes: each theme is one block of `--tf-*` variables in `styles/index.css` (`[data-theme=…]`), with `data-mode` light/dark choosing accent-text, entity and chart steps. Adding a theme: add the CSS block (same variables as Dark), an entry in `domain/themes.ts` and `THEME_CANVAS` in `desktop.rs` (startup window background), and strings under `settings.themes`; `themes.test.ts` checks they agree. Check text contrast (≥ 4.5:1 on every surface) and run `npm run a11y` with the theme selected.
 

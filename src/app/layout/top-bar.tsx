@@ -4,6 +4,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { IconButton } from "@/components/ui/icon-button";
 import { useUiStore } from "../ui-store";
 import { TimerPill } from "@/features/time-tracking/components/timer-pill";
+import { SyncIndicator } from "@/features/sync/sync-indicator";
 
 export function TopBar({ title }: { title: string }) {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export function TopBar({ title }: { title: string }) {
       </h1>
 
       <TimerPill />
+      <SyncIndicator />
       <button
         type="button"
         onClick={() => openSearch(true)}

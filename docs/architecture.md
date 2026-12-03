@@ -87,14 +87,42 @@ The cost is roughly 150 lines of Rust that we own. For you, `rusqlite` will feel
 
 Durations are computed from interval rows, never from a single "started at" field.
 
-## 6. Sync-readiness, without sync
+## 6. Accounts and sync (1.2)
 
-The schema leaves room for sync, but no sync is built:
+Each device keeps its full SQLite database and works offline. Signing in links it to the
+account's own cloud database; guests skip that and keep data on the device only.
 
-- Every syncable row has a UUID `id`, plus `created_at`, `updated_at`, and `deleted_at`. Deletes are soft (tombstones).
-- History tables are append-only.
-- There is no auto-increment identity in domain tables.
-- Settings separate device-local keys (window state, backup folder) from portable keys (accent color, dashboard layout).
+```
+App ── email + password ──▶ Firebase Authentication (REST, no SDK) ──▶ ID token
+App ── POST /v1/session (ID token) ──▶ broker Worker (cloud/) ──▶ { libsql URL, 7-day DB token }
+App ◀── push / pull (Hrana HTTP /v2/pipeline) ──▶ Turso: one database per account
+```
+
+- **Secrets.** Only the Firebase refresh token is stored, in Windows Credential Manager
+  (`src-tauri/src/credentials.rs`, allow-listed names). ID and database tokens live in memory. The
+  Turso organization key exists only as a Cloudflare secret.
+- **Change tracking.** Triggers on every synced table (`features/sync/tables.ts`) upsert
+  `(table, id, stamp, seq)` into `sync_outbox`. Stamps are SQLite's clock, raised to
+  `max_seen + 1` so an edit made after seeing another device's change wins over it even when that
+  device's clock runs ahead; `seq` lets a push tell whether a row changed again meanwhile.
+- **Cloud format.** `tf_rows(tbl, row_id, data JSON | NULL, changed_at, device, version)` plus
+  `tf_meta` (`version`, highest `schema`). Schema-agnostic: a column added later just travels in
+  the JSON. Plain SQL only (no UPSERT/triggers/extensions on the cloud side).
+- **Push.** Up to 200 queued rows per transaction (one `version`). A row is replaced only by a
+  later stamp (ties: device id; same device: the later push).
+- **Pull.** Rows with `version > cursor`, applied in one local transaction with
+  `sync_state.applying = 1` (no re-queuing) and deferred foreign keys. A row the device changed
+  later is skipped. A pulled category whose name is taken locally becomes "Name (2)". Rows a local
+  rule rejects (e.g. two running timers) wait in `sync_deferred` and are retried every sync;
+  orphans get their foreign key's own ON DELETE treatment. `search_text` is rebuilt locally.
+- **First sign-in on a device.** Empty account: everything here is uploaded. Empty device: the
+  account is downloaded. Both have tasks: the person chooses Combine or Use only the account
+  (a snapshot is taken first). Sign-out pushes what it can, snapshots, then clears synced tables.
+- **Versions.** A device whose schema is older than the cloud's `schema` stops syncing and asks
+  for an update instead of dropping columns it doesn't know.
+- **When.** At start, every minute, 2 s after a local write, on focus and when the network returns.
+
+What doesn't sync: settings (per device), backup history, the notification log.
 
 ## 7. State management (frontend)
 

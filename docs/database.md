@@ -213,6 +213,17 @@ CREATE INDEX ix_backup_runs_started ON backup_runs(started_at);
 -- folded text (" cafe opening bring keys ") written by the repositories.
 ```
 
+## 4b. Sync tables (migration 0003)
+
+| Table           | Purpose                                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `sync_state`    | One row: `applying` flag, `device_id`, linked cloud `remote`, pull `cursor`, `max_seen`, account mode/email |
+| `sync_outbox`   | Rows changed locally and not yet pushed: `(tbl, row_id)` → `changed_at`, `seq`                              |
+| `sync_deferred` | Pulled rows a local rule rejected for now; retried every sync                                               |
+
+Each synced table has `trg_sync_<table>_ai/au/ad` triggers that queue the row unless
+`sync_state.applying = 1`. See architecture §6.
+
 ## 5. Event types (initial set)
 
 `created`, `field_changed` (payload `{field, from, to}`, one per field, grouped by `group_id`), `status_changed`, `priority_changed`, `completed`, `reopened`, `cancelled`, `project_changed`, `category_changed`, `due_changed`, `subtask_added`, `subtask_removed`, `archived`, `unarchived`, `deleted`, `restored`, `work_session_logged` (payload `{sessionId, durationMs, reason: manual|switched|task_closed|task_deleted}`), `note` (user).

@@ -1,3 +1,41 @@
+# TaskFlow 1.2.0
+
+## Accounts and sync
+
+Your tasks can now follow you to every PC. On first launch TaskFlow asks how you want to use it:
+
+- **Sign in or create an account** with an email and password. Sign in on another PC and your
+  tasks, projects, categories, history and time tracking are there. Changes sync in the
+  background (at start, every minute, a moment after you edit, and when the connection returns),
+  and everything still works offline.
+- **Continue without an account** keeps your tasks only on this PC, like before. TaskFlow warns
+  you first: if the PC is lost or reset, guest data could be gone for good, so keep automatic
+  backups on. You can sign in later from **Settings → Account** and bring your tasks with you.
+
+Details:
+
+- New accounts confirm their email address with a link. **Forgot password?** sends a reset email.
+- Signing in on a PC that already has tasks asks whether to **combine** them with your account or
+  **use only your account's tasks** (a safety copy of this PC's data is kept either way).
+- If the same task is edited on two PCs, the later edit wins. Edits to different tasks always
+  merge.
+- The sync icon at the top shows the state: synced, syncing, offline, or a problem. Click it for
+  **Settings → Account**, with **Sync now** and **Sign out**.
+- **Sign out** keeps your tasks in your account and removes them from that PC (after a safety
+  copy). It warns you if some changes haven't synced yet.
+- Each account has its own private cloud database. Your password never touches TaskFlow's servers,
+  and the saved sign-in is kept in Windows Credential Manager.
+- Settings (theme, notifications, backups) stay per PC.
+
+## Upgrading
+
+Run `TaskFlow_1.2.0_x64-setup.exe` over your existing install. Your tasks, history and settings
+are kept (a snapshot of the database is taken before it's upgraded). On first start you'll see
+the new sign-in screen: sign in to sync, or continue as a guest to keep things as they were.
+Every PC you want to sync needs 1.2.0 or later.
+
+---
+
 # TaskFlow 1.1.0
 
 ## Themes

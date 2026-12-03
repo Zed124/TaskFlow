@@ -1,4 +1,5 @@
 mod commands;
+mod credentials;
 mod db;
 mod desktop;
 mod files;
@@ -60,6 +61,9 @@ pub fn run() {
             files::list_backup_files,
             files::delete_backup_file,
             files::default_backup_dir,
+            credentials::credential_get,
+            credentials::credential_set,
+            credentials::credential_delete,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TaskFlow");

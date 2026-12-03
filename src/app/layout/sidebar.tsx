@@ -117,7 +117,7 @@ function SidebarLink({
 }
 
 /** The TaskFlow logo (same artwork as app-icon.svg / the app icon), drawn inline. */
-function AppMark() {
+export function AppMark() {
   return (
     <div className="flex items-center gap-2">
       <svg viewBox="0 0 112 112" className="size-6" aria-hidden>

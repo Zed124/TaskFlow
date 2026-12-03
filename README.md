@@ -4,18 +4,18 @@
 
 # TaskFlow
 
-**A fast, keyboard-friendly task manager for Windows that keeps everything on your PC.**
+**A fast, keyboard-friendly task manager for Windows that works offline and syncs when you sign in.**
 
-No account, no cloud, no tracking. Your tasks, history and time live in one SQLite file on your machine, and the app works fully offline.
+Sign in with an email and password to have your tasks on every device, or use it as a guest and keep everything on this PC. Either way the app works fully offline, and there's no tracking.
 
-![Version](https://img.shields.io/badge/version-1.1.0-8b5cf6)
+![Version](https://img.shields.io/badge/version-1.2.0-8b5cf6)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24c8db?logo=tauri&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-local-003b57?logo=sqlite&logoColor=white)
 
-**[Download 1.1.0](https://github.com/Zed124/TaskFlow/releases/latest)** · [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Docs](#documentation)
+**[Download 1.2.0](https://github.com/Zed124/TaskFlow/releases/latest)** · [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Docs](#documentation)
 
 <br />
 
@@ -27,7 +27,8 @@ No account, no cloud, no tracking. Your tasks, history and time live in one SQLi
 
 Most task apps either live in the browser or want your data on their servers. TaskFlow is a native
 Windows app that starts instantly, sits in the tray, and remembers everything you did, including
-every status change, every completion and every minute you tracked, without sending any of it anywhere.
+every status change, every completion and every minute you tracked. With an account it syncs to
+your own private cloud database and nowhere else; as a guest it never leaves your PC.
 
 - **Your history is kept.** Reopening a task never erases the earlier completion. Every change is recorded in the task's history.
 - **Two kinds of time, kept separate.** Time a task spent _in progress_ is measured automatically from status changes. Time you actually _worked_ comes from the manual timer. The two are never added together.
@@ -124,19 +125,23 @@ All parts are optional and can go anywhere in the text.
 
 ### Install
 
-Download `TaskFlow_1.1.0_x64-setup.exe` from the [latest release](https://github.com/Zed124/TaskFlow/releases/latest)
+Download `TaskFlow_1.2.0_x64-setup.exe` from the [latest release](https://github.com/Zed124/TaskFlow/releases/latest)
 and run it. It installs for your user only, so no administrator rights are needed. An `.msi` is
 also available.
 
 The installer isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC".
 Choose **More info**, then **Run anyway**.
 
-### Move your tasks to another PC
+### Your tasks on every PC
 
-Your data stays on the PC where you created it, so a new install starts empty. To copy your tasks
-over, open **Settings → Backups and data** on the old PC and choose **Export backup…**. Copy the
-file across, then choose **Restore from backup…** in TaskFlow on the new PC. This is a one-time
-copy, not sync.
+On first launch, sign in or create an account (email and password), and TaskFlow keeps your tasks
+in sync on every PC you sign in on. It still works offline; changes sync when you're back online.
+If you already have tasks on a PC, TaskFlow asks whether to combine them with your account.
+
+Prefer not to have an account? Choose **Continue without an account**. Your tasks then stay only on
+that PC, so keep automatic backups on. You can sign in later from **Settings → Account** and your
+tasks come with you. A backup file (**Settings → Backups and data → Export backup…**) still works
+for a one-time copy.
 
 ### Build from source
 
@@ -245,8 +250,7 @@ npm run a11y         # accessibility audit (with the app running)
 
 ## Roadmap
 
-Recurring tasks, sync between devices and more languages aren't in 1.0. The data model and text
-resources are ready for them. See the [roadmap](docs/roadmap.md) for details.
+Recurring tasks and more languages are next; sync between devices arrived in 1.2. See the [roadmap](docs/roadmap.md) for details.
 
 <div align="center">
 <br />

@@ -25,7 +25,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://taskflow-broker.zaid-manna2003-zm.workers.dev https://*.turso.io"
     }
   },
   "bundle": {
@@ -42,7 +42,7 @@
     "publisher": "TaskFlow",
     "copyright": "\u00a9 2026 TaskFlow",
     "category": "Productivity",
-    "longDescription": "TaskFlow is a calm, local-first task manager for Windows: tasks, projects, a board, calendar and timeline, time tracking, analytics, reminders and automatic backups. All data stays on this PC.",
+    "longDescription": "TaskFlow is a calm, local-first task manager for Windows: tasks, projects, a board, calendar and timeline, time tracking, analytics, reminders and automatic backups. Works offline; sign in to sync across devices, or use it as a guest with data kept only on this PC.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",

@@ -12,13 +12,16 @@ import { Spinner } from "@/components/ui/spinner";
 import { settingsQueryKey } from "@/features/settings/use-settings";
 import { applyAppearance, syncWindowTheme } from "@/features/settings/appearance";
 import { resolveTheme } from "@/domain/themes";
+import { createAppAccountManager } from "@/features/account/account-runtime";
+import { AccountManagerProvider, accountQueryKey } from "@/features/account/account-context";
+import type { AccountManager } from "@/features/account/account-manager";
 import { createServices, type Services } from "./services";
 import { ServicesProvider } from "./services-context";
 
 type BootState =
   | { status: "opening" }
   | { status: "failed"; message: string; detail?: string }
-  | { status: "ready"; services: Services };
+  | { status: "ready"; services: Services; account: AccountManager };
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,11 +41,12 @@ async function bootstrap(t: TFunction): Promise<BootState> {
       queryKey: settingsQueryKey,
       queryFn: () => services.settings.getAll(),
     });
+    await queryClient.query({ queryKey: accountQueryKey, queryFn: () => services.account.get() });
     const choice = settings["ui.theme"];
     // A failure to style the native window must never block the app.
     const theme = await syncWindowTheme(choice).catch(() => resolveTheme(choice, "dark"));
     applyAppearance({ theme, accent: settings["ui.accent"], density: settings["ui.density"] });
-    return { status: "ready", services };
+    return { status: "ready", services, account: createAppAccountManager(db) };
   } catch (error) {
     const detail =
       error instanceof Error && error.cause !== undefined ? errorMessage(error.cause) : undefined;
@@ -104,7 +108,9 @@ export function BootGate({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ServicesProvider services={state.services}>{children}</ServicesProvider>
+      <ServicesProvider services={state.services}>
+        <AccountManagerProvider manager={state.account}>{children}</AccountManagerProvider>
+      </ServicesProvider>
     </QueryClientProvider>
   );
 }

@@ -128,6 +128,14 @@ Light, Dark, Midnight, Dusk and Paper themes plus System (follows Windows). Each
 block of CSS variables; the title bar and startup window background follow the saved theme.
 Contrast ≥ 4.5:1 and a clean axe audit in every theme.
 
+## 1.2: Accounts and sync
+
+Email + password accounts (Firebase Authentication), a guest mode that keeps data on the device,
+and two-way sync through a per-account Turso database handed out by a Cloudflare Worker broker
+(`cloud/`). Row-level last-change-wins with causal stamps; first sign-in offers Combine or Use
+only the account. Secrets in Windows Credential Manager. Next: Android (Tauri 2 mobile) reusing
+the same sync engine.
+
 ## Explicitly out of scope (v1)
 
-Cloud sync and accounts, recurring tasks, an embedded AI assistant, a global Windows hotkey, multi-user and enterprise features.
+Recurring tasks, an embedded AI assistant, a global Windows hotkey, multi-user and enterprise features.

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { RouterProvider } from "react-router";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AccountGate } from "@/features/account/account-gate";
 import { BootGate } from "./boot-gate";
 import { createAppRouter } from "./router";
 
@@ -9,7 +10,9 @@ export function App() {
   return (
     <TooltipProvider delayDuration={400} skipDelayDuration={200}>
       <BootGate>
-        <RouterProvider router={router} />
+        <AccountGate>
+          <RouterProvider router={router} />
+        </AccountGate>
       </BootGate>
     </TooltipProvider>
   );

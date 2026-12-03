@@ -10,6 +10,7 @@ import { Row, Section } from "./settings-rows";
 import { DesktopSettings } from "./desktop-settings";
 import { BackupSettings } from "@/features/backup/components/backup-settings";
 import { ThemePicker } from "./theme-picker";
+import { AccountSettings } from "@/features/account/account-settings";
 
 // Swatches show the actual accent value; kept in sync with src/styles/index.css.
 const SWATCH: Record<Accent, string> = {
@@ -41,6 +42,8 @@ export function SettingsPage() {
           {t("settings.saveFailed", { message: errorMessage(error) })}
         </p>
       )}
+
+      <AccountSettings />
 
       <Section title={t("settings.appearance.title")}>
         <div className="pt-3">

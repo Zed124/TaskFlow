@@ -10,6 +10,9 @@ interface UiState {
   createProjectOpen: boolean;
   setCreateProjectOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
+  /** The sign-in screen, opened from Settings (guest) or to sign in again. */
+  authOpen: boolean;
+  setAuthOpen: (open: boolean) => void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
@@ -20,4 +23,6 @@ export const useUiStore = create<UiState>((set) => ({
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   createProjectOpen: false,
   setCreateProjectOpen: (createProjectOpen) => set({ createProjectOpen }),
+  authOpen: false,
+  setAuthOpen: (authOpen) => set({ authOpen }),
 }));
