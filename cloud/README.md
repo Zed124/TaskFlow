@@ -44,6 +44,22 @@ first `secret put` may offer to create the Worker; answer yes.
 `deploy` prints the Worker's address (`https://taskflow-broker.<your-subdomain>.workers.dev`).
 Check it with `<address>/health`, which should answer `{"ok":true}`.
 
+## Branded email links (`/auth/action`)
+
+The Worker also serves TaskFlow's own page for the links in the sign-up and password-reset
+emails, instead of Firebase's default page. It confirms the email only after a button press
+(mail scanners open links) and asks for the new password twice. To use it, in the Firebase
+console:
+
+1. Project settings → General → **Public-facing name**: `TaskFlow` (shown in the emails).
+2. Authentication → Templates → Email address verification → edit → **Sender name** `TaskFlow`,
+   a subject, then **Customize action URL**:
+   `https://taskflow-broker.<your-subdomain>.workers.dev/auth/action` (applies to all templates).
+3. Same for Password reset (its message body can also be edited there; the verification body
+   can't).
+
+`FIREBASE_WEB_API_KEY` in `wrangler.jsonc` must match `src/features/account/cloud-config.ts`.
+
 ## Redeploy after code changes
 
 ```powershell
@@ -53,5 +69,5 @@ npx wrangler@4 deploy
 
 ## Tests
 
-`npm test` at the repo root runs `src/broker.test.ts`. It uses a generated signing key and a fake
-Turso API, so the tests make no network calls.
+`npm test` at the repo root runs `src/broker.test.ts` and `src/auth-action.test.ts`. It uses a generated signing key and a fake
+Turso API and Firebase, so the tests make no network calls.

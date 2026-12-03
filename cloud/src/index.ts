@@ -7,11 +7,14 @@
  * key never leaves this Worker, so devices only ever need an email and password.
  */
 
+import { handleAuthAction } from "./auth-action";
 import { AuthError, fetchGoogleKeys, KeyStore, verifyFirebaseToken } from "./firebase-token";
 import { ensureDatabase, mintDatabaseToken, TursoError, type TursoConfig } from "./turso";
 
 export interface Env {
   FIREBASE_PROJECT_ID: string;
+  /** Firebase web API key (public), for the email-link page at /auth/action. */
+  FIREBASE_WEB_API_KEY: string;
   TURSO_ORG: string;
   TURSO_GROUP: string;
   /** Secret: Turso Platform API token. */
@@ -84,6 +87,9 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
   }
   if (pathname === "/health" && request.method === "GET") {
     return json(request, 200, { ok: true });
+  }
+  if (pathname === "/auth/action") {
+    return handleAuthAction(request, env, deps.fetch ?? fetch);
   }
   if (pathname !== "/v1/session") return json(request, 404, { error: "not_found" });
   if (request.method !== "POST") return json(request, 405, { error: "method_not_allowed" });

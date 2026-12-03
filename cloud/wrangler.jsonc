@@ -10,6 +10,8 @@
   "observability": { "enabled": true },
   "vars": {
     "FIREBASE_PROJECT_ID": "taskflow-fe23c",
+    // Public web API key (same as the app's cloud-config.ts), used by the /auth/action page.
+    "FIREBASE_WEB_API_KEY": "AIzaSyBi23WF0LBMyoW6HKoznQQAXgAJv9c7ROI",
     "TURSO_ORG": "zed124",
     "TURSO_GROUP": "default",
   },

@@ -160,6 +160,7 @@ function fakeTurso() {
 
 const env: Env = {
   FIREBASE_PROJECT_ID: PROJECT,
+  FIREBASE_WEB_API_KEY: "web-key",
   TURSO_ORG: "org1",
   TURSO_GROUP: "eu",
   TURSO_API_TOKEN: "org-secret",
