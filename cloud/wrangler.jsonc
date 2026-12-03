@@ -1,0 +1,15 @@
+// Cloudflare Worker config for the TaskFlow cloud broker. Deploy steps: cloud/README.md.
+// Secrets (TURSO_API_TOKEN, optional ALLOWED_EMAILS) are set with `wrangler secret put`,
+// never written here.
+{
+  "name": "taskflow-broker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "FIREBASE_PROJECT_ID": "taskflow-fe23c",
+    "TURSO_ORG": "zed124",
+    "TURSO_GROUP": "default",
+  },
+}

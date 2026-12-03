@@ -64,6 +64,8 @@ src/
 src-tauri/src/    lib.rs (plugins, setup, command registration), db.rs (rusqlite bridge), commands.rs,
                   desktop.rs (tray, close-to-tray, quit flow, --minimized). build.rs embeds
                   windows-app-manifest.xml for every binary (keep tauri-build's own manifest off).
+cloud/            Cloudflare Worker "broker": verifies Firebase sign-in, creates/finds the account's
+                  own Turso DB, returns URL + short-lived token (see cloud/README.md)
 scripts/          dev-inspect.ps1 + drive-webview.mjs (UI automation over DevTools)
 docs/             architecture, database, roadmap, manual-test-checklist
 ```
