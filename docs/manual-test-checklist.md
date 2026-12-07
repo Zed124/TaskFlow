@@ -119,6 +119,14 @@ Needs two published releases: install the older one, then publish a newer one wi
 | U4  | Turn off "Install updates automatically", then Check for updates   | "TaskFlow X is available" with "Update now"; nothing downloads until you click it.                       |
 | U5  | Settings → Updates → Check for updates when on the latest version  | "You're up to date (checked just now)."                                                                  |
 
+Last run: 2026-12-07 by Claude, before publishing 1.2.1. Three signed release builds named "TaskFlow Update Test" (1.2.1, 1.2.2, 1.2.3; separate identifier and install folder) were served from a local HTTP endpoint, and the app was driven over DevTools (no OS input).
+
+- U1 passed: 1.2.1 found 1.2.2 about 20 s after start, downloaded it and showed "Restart to update".
+- U3 passed: after a task was added, the app's quit flow installed 1.2.2 and the app did not reopen. On the next start the version was 1.2.2 and the task was still there.
+- U2 passed: "Restart to update" installed 1.2.3 and reopened the app by itself.
+- Tampered update: a "1.2.4" whose signature didn't match the file was refused ("The signature verification failed"), and nothing was installed.
+- Not run: U4, U5, and the real GitHub endpoint (only checkable once a newer release exists after 1.2.1).
+
 ## Windows integration (Phase 6)
 
 Run these on the installed release build when you can: notifications are attributed to PowerShell in `tauri dev` and to TaskFlow only when installed.
