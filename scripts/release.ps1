@@ -29,7 +29,8 @@ if (-not (Test-Path $KeyPath)) { throw "Signing key not found at $KeyPath." }
 if (-not (Select-String -Path src-tauri/Cargo.toml -Pattern "^version = `"$version`"" -Quiet)) {
   throw "src-tauri/Cargo.toml doesn't have version $version."
 }
-gh release view $tag --repo $repo 2>$null | Out-Null
+# Through cmd: in Windows PowerShell, redirecting a native command's stderr under "Stop" throws.
+cmd /c "gh release view $tag --repo $repo >nul 2>&1"
 if ($LASTEXITCODE -eq 0) { throw "Release $tag already exists." }
 
 # Release notes: the top section of RELEASE_NOTES.md (up to the first ---), without its heading.
