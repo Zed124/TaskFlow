@@ -844,5 +844,27 @@
     "deletedAt": "Deleted {{date}}",
     "deletedAtFull": "Deleted {{date}}",
     "listLabel": "Deleted tasks"
+  },
+  "updates": {
+    "title": "Updates",
+    "version": "TaskFlow {{version}}",
+    "check": "Check for updates",
+    "install": "Update now",
+    "restart": "Restart to update",
+    "auto": "Install updates automatically",
+    "autoHint": "TaskFlow checks for updates every few hours, downloads them in the background and installs them the next time you restart or quit it.",
+    "readyToast": "TaskFlow {{version}} is ready. It installs the next time you restart or quit TaskFlow.",
+    "readyHint": "TaskFlow {{version}} is downloaded. Restart now, or it installs when you quit TaskFlow.",
+    "availableHint": "TaskFlow {{version}} is available. Download and install it now.",
+    "status": {
+      "idle": "Checks for updates automatically.",
+      "disabled": "Updates are off in development builds.",
+      "checking": "Checking for updates…",
+      "upToDate": "You're up to date (checked {{when}}).",
+      "available": "TaskFlow {{version}} is available.",
+      "downloading": "Downloading TaskFlow {{version}}…",
+      "ready": "TaskFlow {{version}} is ready to install.",
+      "error": "Couldn't check for updates: {{message}}"
+    }
   }
 }

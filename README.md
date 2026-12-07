@@ -8,14 +8,14 @@
 
 Sign in with an email and password to have your tasks on every device, or use it as a guest and keep everything on this PC. Either way the app works fully offline, and there's no tracking.
 
-![Version](https://img.shields.io/badge/version-1.2.0-8b5cf6)
+![Version](https://img.shields.io/badge/version-1.2.1-8b5cf6)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24c8db?logo=tauri&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-local-003b57?logo=sqlite&logoColor=white)
 
-**[Download 1.2.0](https://github.com/Zed124/TaskFlow/releases/latest)** · [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Docs](#documentation)
+**[Download 1.2.1](https://github.com/Zed124/TaskFlow/releases/latest)** · [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Docs](#documentation)
 
 <br />
 
@@ -125,9 +125,12 @@ All parts are optional and can go anywhere in the text.
 
 ### Install
 
-Download `TaskFlow_1.2.0_x64-setup.exe` from the [latest release](https://github.com/Zed124/TaskFlow/releases/latest)
+Download `TaskFlow_1.2.1_x64-setup.exe` from the [latest release](https://github.com/Zed124/TaskFlow/releases/latest)
 and run it. It installs for your user only, so no administrator rights are needed. An `.msi` is
 also available.
+
+From 1.2.1 on, TaskFlow updates itself: it downloads new versions in the background and installs
+them the next time you restart or quit it (Settings → Updates).
 
 The installer isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC".
 Choose **More info**, then **Run anyway**.

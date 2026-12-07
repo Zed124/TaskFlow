@@ -107,6 +107,18 @@ Last run: 2026-11-26 by Claude via `scripts/drive-webview.mjs`. B1 passed (file 
 
 Last run: 2026-11-26 by Claude. R3 passed (measurements are in the roadmap; regression at scale covered Quick Add, the drawer, complete plus Ctrl+Z, search, board drag plus undo, and counts). R4 passed (15 pages plus the drawer, create dialog and palette). R1 and R2 need the installed build and were left for the owner.
 
+## Updates (1.2.1)
+
+Needs two published releases: install the older one, then publish a newer one with `scripts/release.ps1`.
+
+| #   | Step                                                               | Expected                                                                                                 |
+| --- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| U1  | Start the older installed version and wait about 30 seconds        | A "TaskFlow X is ready" toast, and a "Restart to update" button in the top bar.                          |
+| U2  | Click "Restart to update"                                          | A small installer window runs, then TaskFlow reopens on the new version (Settings → Updates shows it).   |
+| U3  | With an update ready, type in a task description, then Tray → Quit | The edit is saved, the update installs, and TaskFlow does **not** reopen. Next start is the new version. |
+| U4  | Turn off "Install updates automatically", then Check for updates   | "TaskFlow X is available" with "Update now"; nothing downloads until you click it.                       |
+| U5  | Settings → Updates → Check for updates when on the latest version  | "You're up to date (checked just now)."                                                                  |
+
 ## Windows integration (Phase 6)
 
 Run these on the installed release build when you can: notifications are attributed to PowerShell in `tauri dev` and to TaskFlow only when installed.

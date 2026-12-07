@@ -47,6 +47,8 @@ export const settingDefinitions = {
   "notifications.digestTime": define(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), "09:00"),
   /** Alert when a task becomes overdue (once per task and due date). */
   "notifications.overdue": define(z.boolean(), true),
+  /** Download updates in the background and install them on the next restart or quit. */
+  "updates.auto": define(z.boolean(), true),
   /** Automatic JSON backups to the backup folder. */
   "backup.auto": define(z.boolean(), true),
   "backup.intervalHours": define(

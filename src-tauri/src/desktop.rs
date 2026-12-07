@@ -5,8 +5,8 @@
 //! - intercepting the window close button,
 //! - exiting the process once the frontend has flushed pending work.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
@@ -35,7 +35,11 @@ pub struct DesktopState {
 
 impl Default for DesktopState {
     fn default() -> Self {
-        Self { close_to_tray: AtomicBool::new(true), quitting: AtomicBool::new(false), tray_items: Mutex::new(None) }
+        Self {
+            close_to_tray: AtomicBool::new(true),
+            quitting: AtomicBool::new(false),
+            tray_items: Mutex::new(None),
+        }
     }
 }
 
@@ -84,7 +88,9 @@ fn parse_hex(hex: &str) -> Option<tauri::window::Color> {
 /// Styles the (still hidden) main window from the saved theme before it is shown. On a first run
 /// the settings table doesn't exist yet, which simply means the default theme.
 pub fn apply_saved_theme<R: Runtime>(app: &AppHandle<R>, db: &crate::db::Db) {
-    let Some(window) = app.get_webview_window(MAIN_WINDOW) else { return };
+    let Some(window) = app.get_webview_window(MAIN_WINDOW) else {
+        return;
+    };
     let choice = db
         .select("SELECT value FROM settings WHERE key = 'ui.theme'", &[])
         .ok()
@@ -170,7 +176,12 @@ pub fn create_tray(app: &AppHandle) -> tauri::Result<()> {
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
                 show_main(tray.app_handle());
             }
         });
@@ -179,7 +190,14 @@ pub fn create_tray(app: &AppHandle) -> tauri::Result<()> {
     }
     builder.build(app)?;
 
-    *app.state::<DesktopState>().tray_items.lock().expect("tray state") = Some(TrayItems { status, pause, stop });
+    *app.state::<DesktopState>()
+        .tray_items
+        .lock()
+        .expect("tray state") = Some(TrayItems {
+        status,
+        pause,
+        stop,
+    });
     Ok(())
 }
 
@@ -220,8 +238,18 @@ pub fn set_tray_timer(
     let guard = state.tray_items.lock().map_err(|e| e.to_string())?;
     if let Some(items) = guard.as_ref() {
         let active = status.is_some();
-        items.status.set_text(status.as_deref().unwrap_or("No timer running")).map_err(|e| e.to_string())?;
-        items.pause.set_text(if running { "Pause timer" } else { "Resume timer" }).map_err(|e| e.to_string())?;
+        items
+            .status
+            .set_text(status.as_deref().unwrap_or("No timer running"))
+            .map_err(|e| e.to_string())?;
+        items
+            .pause
+            .set_text(if running {
+                "Pause timer"
+            } else {
+                "Resume timer"
+            })
+            .map_err(|e| e.to_string())?;
         items.pause.set_enabled(active).map_err(|e| e.to_string())?;
         items.stop.set_enabled(active).map_err(|e| e.to_string())?;
     }
@@ -235,6 +263,12 @@ pub fn set_tray_timer(
 /// Called by the frontend after it has flushed pending work.
 #[tauri::command]
 pub fn app_exit(app: AppHandle) {
+    // An update already downloaded installs now, without reopening TaskFlow.
+    if let Some(state) = app.try_state::<crate::updates::UpdateState>()
+        && let Err(e) = crate::updates::install_pending(&app, &state, false)
+    {
+        eprintln!("update install failed, quitting normally: {e}");
+    }
     app.exit(0);
 }
 
@@ -248,16 +282,28 @@ pub fn app_request_quit(app: AppHandle) {
 mod tests {
     #[test]
     fn window_theme_matches_choice() {
-        assert_eq!(window_theme("paper", false), (Some(tauri::Theme::Light), "#f4f0e8"));
-        assert_eq!(window_theme("midnight", true), (Some(tauri::Theme::Dark), "#08080a"));
+        assert_eq!(
+            window_theme("paper", false),
+            (Some(tauri::Theme::Light), "#f4f0e8")
+        );
+        assert_eq!(
+            window_theme("midnight", true),
+            (Some(tauri::Theme::Dark), "#08080a")
+        );
         assert_eq!(window_theme("system", true), (None, "#f7f7f9"));
         assert_eq!(window_theme("system", false), (None, "#131318"));
-        assert_eq!(window_theme("bogus", true), (Some(tauri::Theme::Dark), "#131318"));
+        assert_eq!(
+            window_theme("bogus", true),
+            (Some(tauri::Theme::Dark), "#131318")
+        );
     }
 
     #[test]
     fn parses_canvas_colors() {
-        assert_eq!(parse_hex("#10141f"), Some(tauri::window::Color(0x10, 0x14, 0x1f, 255)));
+        assert_eq!(
+            parse_hex("#10141f"),
+            Some(tauri::window::Color(0x10, 0x14, 0x1f, 255))
+        );
         assert_eq!(parse_hex("oops"), None);
     }
 
@@ -265,9 +311,15 @@ mod tests {
 
     #[test]
     fn detects_minimized_launch_argument() {
-        assert!(launched_minimized(vec!["taskflow.exe".into(), "--minimized".into()]));
+        assert!(launched_minimized(vec![
+            "taskflow.exe".into(),
+            "--minimized".into()
+        ]));
         assert!(!launched_minimized(vec!["taskflow.exe".into()]));
-        assert!(!launched_minimized(vec!["taskflow.exe".into(), "--minimized=false".into()]));
+        assert!(!launched_minimized(vec![
+            "taskflow.exe".into(),
+            "--minimized=false".into()
+        ]));
     }
 
     #[test]

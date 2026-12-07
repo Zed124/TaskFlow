@@ -28,8 +28,16 @@
       "csp": "default-src 'self'; img-src 'self' data: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src ipc: http://ipc.localhost https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://taskflow-broker.zaid-manna2003-zm.workers.dev https://*.turso.io"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIxMTJEODAxRkQ1RTAwMjYKUldRbUFGNzlBZGdTSWVrOC9qc00rb210ODA3cThHMkFjbDhyaHdZSElLT294aXJ2YUJ2aTM1STYK",
+      "endpoints": ["https://github.com/Zed124/TaskFlow/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis", "msi"],
     "shortDescription": "Local-first personal task manager",
     "icon": [

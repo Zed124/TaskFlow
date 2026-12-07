@@ -1,6 +1,6 @@
 [package]
 name = "taskflow"
-version = "1.2.0"
+version = "1.2.1"
 description = "TaskFlow — local-first personal task manager"
 authors = ["TaskFlow"]
 edition = "2024"
@@ -26,6 +26,7 @@ tauri-plugin-notification = "2.8.1"
 tauri-plugin-window-state = "2.5.0"
 tauri-plugin-dialog = "2.8.4"
 keyring = { version = "3", features = ["windows-native"] }
+tauri-plugin-updater = "2"
 
 # https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

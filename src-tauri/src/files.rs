@@ -132,7 +132,9 @@ mod tests {
 
     #[test]
     fn recognizes_backup_names() {
-        assert!(is_backup_file_name("taskflow-backup-auto-20261126-090000.json"));
+        assert!(is_backup_file_name(
+            "taskflow-backup-auto-20261126-090000.json"
+        ));
         assert!(is_backup_file_name("taskflow-backup-2026.JSON"));
         assert!(!is_backup_file_name("notes.json"));
         assert!(!is_backup_file_name("taskflow-backup-x.txt"));
@@ -159,11 +161,18 @@ mod tests {
         let listed = list_backup_files(dir.to_string_lossy().into_owned()).unwrap();
         assert_eq!(listed.len(), 1);
         assert_eq!(listed[0].name, "taskflow-backup-test.json");
-        assert_eq!(read_backup_file(listed[0].path.clone()).unwrap(), "{\"ok\":true}");
+        assert_eq!(
+            read_backup_file(listed[0].path.clone()).unwrap(),
+            "{\"ok\":true}"
+        );
 
         assert!(delete_backup_file(dir.join("other.json").to_string_lossy().into_owned()).is_err());
         delete_backup_file(listed[0].path.clone()).unwrap();
-        assert!(list_backup_files(dir.to_string_lossy().into_owned()).unwrap().is_empty());
+        assert!(
+            list_backup_files(dir.to_string_lossy().into_owned())
+                .unwrap()
+                .is_empty()
+        );
         let _ = fs::remove_dir_all(&dir);
     }
 }

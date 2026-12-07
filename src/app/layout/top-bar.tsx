@@ -5,6 +5,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useUiStore } from "../ui-store";
 import { TimerPill } from "@/features/time-tracking/components/timer-pill";
 import { SyncIndicator } from "@/features/sync/sync-indicator";
+import { UpdateIndicator } from "@/features/updates/update-indicator";
 
 export function TopBar({ title }: { title: string }) {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export function TopBar({ title }: { title: string }) {
         {title}
       </h1>
 
+      <UpdateIndicator />
       <TimerPill />
       <SyncIndicator />
       <button

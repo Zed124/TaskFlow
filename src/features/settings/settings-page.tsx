@@ -11,6 +11,7 @@ import { DesktopSettings } from "./desktop-settings";
 import { BackupSettings } from "@/features/backup/components/backup-settings";
 import { ThemePicker } from "./theme-picker";
 import { AccountSettings } from "@/features/account/account-settings";
+import { UpdateSettings } from "@/features/updates/update-settings";
 
 // Swatches show the actual accent value; kept in sync with src/styles/index.css.
 const SWATCH: Record<Accent, string> = {
@@ -119,6 +120,8 @@ export function SettingsPage() {
       <DesktopSettings />
 
       <BackupSettings />
+
+      <UpdateSettings />
 
       <Section title={t("settings.later.title")}>
         <p className="py-3 text-sm text-fg-muted">{t("settings.later.body")}</p>

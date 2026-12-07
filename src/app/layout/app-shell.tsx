@@ -13,6 +13,7 @@ import { ProjectFormDialog } from "@/features/projects/components/project-form-d
 import { useNavigate } from "react-router";
 import { findNavItem } from "../navigation";
 import { useDesktopIntegration } from "@/features/system/use-desktop-integration";
+import { useAutoUpdate } from "@/features/updates/use-auto-update";
 import { useNotificationScheduler } from "@/features/notifications/use-notification-scheduler";
 import { useBackupScheduler } from "@/features/backup/use-backup-scheduler";
 import { OnboardingDialog } from "@/features/onboarding/onboarding-dialog";
@@ -41,6 +42,7 @@ export function AppShell() {
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   useAppearanceSync();
   useDesktopIntegration();
+  useAutoUpdate();
   useNotificationScheduler();
   useBackupScheduler();
 

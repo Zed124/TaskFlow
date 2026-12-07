@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::Mutex;
 
 use rusqlite::types::{Value, ValueRef};
-use rusqlite::{params_from_iter, Connection};
+use rusqlite::{Connection, params_from_iter};
 use serde::Serialize;
 use serde_json::{Map, Number, Value as Json};
 
@@ -74,10 +74,15 @@ impl Db {
              PRAGMA synchronous = NORMAL;
              PRAGMA busy_timeout = 5000;",
         )?;
-        Ok(Self { conn: Mutex::new(conn) })
+        Ok(Self {
+            conn: Mutex::new(conn),
+        })
     }
 
-    fn with_conn<T>(&self, f: impl FnOnce(&Connection) -> Result<T, DbError>) -> Result<T, DbError> {
+    fn with_conn<T>(
+        &self,
+        f: impl FnOnce(&Connection) -> Result<T, DbError>,
+    ) -> Result<T, DbError> {
         let conn = self.conn.lock().map_err(|_| DbError::Poisoned)?;
         f(&conn)
     }
@@ -86,7 +91,10 @@ impl Db {
         let values = to_values(params)?;
         self.with_conn(|c| {
             let changes = c.execute(sql, params_from_iter(values.iter()))?;
-            Ok(ExecResult { changes: changes as u64, last_insert_rowid: c.last_insert_rowid() })
+            Ok(ExecResult {
+                changes: changes as u64,
+                last_insert_rowid: c.last_insert_rowid(),
+            })
         })
     }
 
@@ -155,7 +163,10 @@ fn to_values(params: &[Json]) -> Result<Vec<Value>, DbError> {
                 } else if let Some(f) = n.as_f64() {
                     Ok(Value::Real(f))
                 } else {
-                    Err(DbError::InvalidParam { index, reason: format!("number out of range: {n}") })
+                    Err(DbError::InvalidParam {
+                        index,
+                        reason: format!("number out of range: {n}"),
+                    })
                 }
             }
             Json::String(s) => Ok(Value::Text(s.clone())),
@@ -197,13 +208,21 @@ mod tests {
     fn round_trips_values() {
         let db = db();
         let res = db
-            .execute("INSERT INTO t (id, n, r, s) VALUES (?, ?, ?, ?)", &[json!("a"), json!(42), json!(1.5), json!("hé")])
+            .execute(
+                "INSERT INTO t (id, n, r, s) VALUES (?, ?, ?, ?)",
+                &[json!("a"), json!(42), json!(1.5), json!("hé")],
+            )
             .unwrap();
         assert_eq!(res.changes, 1);
-        db.execute("INSERT INTO t (id, n, r, s) VALUES (?, ?, ?, ?)", &[json!("b"), json!(true), Json::Null, json!("x")])
-            .unwrap();
+        db.execute(
+            "INSERT INTO t (id, n, r, s) VALUES (?, ?, ?, ?)",
+            &[json!("b"), json!(true), Json::Null, json!("x")],
+        )
+        .unwrap();
 
-        let rows = db.select("SELECT id, n, r, s FROM t ORDER BY id", &[]).unwrap();
+        let rows = db
+            .select("SELECT id, n, r, s FROM t ORDER BY id", &[])
+            .unwrap();
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[0]["n"], json!(42));
         assert_eq!(rows[0]["r"], json!(1.5));
@@ -221,7 +240,10 @@ mod tests {
     #[test]
     fn enforces_foreign_keys_and_reports_constraint_code() {
         let err = db()
-            .execute("INSERT INTO t (id, s, parent_id) VALUES ('a', 'x', 'missing')", &[])
+            .execute(
+                "INSERT INTO t (id, s, parent_id) VALUES ('a', 'x', 'missing')",
+                &[],
+            )
             .unwrap_err();
         let ser = serde_json::to_value(&err).unwrap();
         assert_eq!(ser["code"], json!("constraint"));
@@ -232,12 +254,14 @@ mod tests {
         let db = db();
         db.execute_batch("BEGIN IMMEDIATE").unwrap();
         assert!(!db.is_autocommit().unwrap());
-        db.execute("INSERT INTO t (id, s) VALUES ('a', 'x')", &[]).unwrap();
+        db.execute("INSERT INTO t (id, s) VALUES ('a', 'x')", &[])
+            .unwrap();
         db.execute_batch("ROLLBACK").unwrap();
         assert_eq!(db.select("SELECT * FROM t", &[]).unwrap().len(), 0);
 
         db.execute_batch("BEGIN IMMEDIATE").unwrap();
-        db.execute("INSERT INTO t (id, s) VALUES ('a', 'x')", &[]).unwrap();
+        db.execute("INSERT INTO t (id, s) VALUES ('a', 'x')", &[])
+            .unwrap();
         db.execute_batch("COMMIT").unwrap();
         assert_eq!(db.select("SELECT * FROM t", &[]).unwrap().len(), 1);
     }
@@ -247,7 +271,8 @@ mod tests {
         let db = db();
         assert!(!db.reset().unwrap());
         db.execute_batch("BEGIN").unwrap();
-        db.execute("INSERT INTO t (id, s) VALUES ('a', 'x')", &[]).unwrap();
+        db.execute("INSERT INTO t (id, s) VALUES ('a', 'x')", &[])
+            .unwrap();
         assert!(db.reset().unwrap());
         assert!(db.is_autocommit().unwrap());
         assert_eq!(db.select("SELECT * FROM t", &[]).unwrap().len(), 0);
@@ -261,7 +286,8 @@ mod tests {
         let _ = std::fs::remove_file(&target);
 
         let db = db();
-        db.execute("INSERT INTO t (id, s) VALUES ('a', 'x')", &[]).unwrap();
+        db.execute("INSERT INTO t (id, s) VALUES ('a', 'x')", &[])
+            .unwrap();
         db.snapshot(&target).unwrap();
 
         let copy = Db::open(&target).unwrap();
@@ -278,7 +304,9 @@ mod tests {
              INSERT INTO f (title) VALUES ('Café planning');",
         )
         .unwrap();
-        let rows = db.select("SELECT title FROM f WHERE f MATCH 'cafe*'", &[]).unwrap();
+        let rows = db
+            .select("SELECT title FROM f WHERE f MATCH 'cafe*'", &[])
+            .unwrap();
         assert_eq!(rows.len(), 1);
         let rows = db.select("SELECT json_valid('{}') AS ok", &[]).unwrap();
         assert_eq!(rows[0]["ok"], json!(1));

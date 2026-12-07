@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useUiStore } from "@/app/ui-store";
 import { lifecycle } from "@/platform/desktop";
+import { flushEdits } from "./flush";
 import { useSetting } from "@/features/settings/use-settings";
 import {
   formatClock,
@@ -67,17 +68,8 @@ export function useDesktopIntegration(): void {
   }, [active, minute]);
 }
 
-/**
- * Commits whatever is being edited (editors save on blur), waits for in-flight writes to
- * finish (bounded), then exits. A running work timer needs nothing: it lives in the DB.
- */
-async function flushThenExit(queryClient: ReturnType<typeof useQueryClient>): Promise<void> {
-  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-  const deadline = Date.now() + 2500;
-  // Give blur handlers a tick to start their mutations.
-  await new Promise((r) => setTimeout(r, 50));
-  while (queryClient.isMutating() > 0 && Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, 50));
-  }
+/** Flushes edits, then exits (installing a downloaded update, if any; see updates.rs). */
+async function flushThenExit(queryClient: QueryClient): Promise<void> {
+  await flushEdits(queryClient);
   await lifecycle.exit();
 }

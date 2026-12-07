@@ -30,7 +30,9 @@ pub fn credential_set(name: String, value: String) -> Result<(), String> {
     if value.is_empty() || value.len() > 8 * 1024 {
         return Err("credential value must be 1..8192 bytes".into());
     }
-    entry(&name)?.set_password(&value).map_err(|e| e.to_string())
+    entry(&name)?
+        .set_password(&value)
+        .map_err(|e| e.to_string())
 }
 
 /// Removes the value; removing one that doesn't exist is not an error.

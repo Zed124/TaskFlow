@@ -1,3 +1,34 @@
+# TaskFlow 1.2.1
+
+## Automatic updates
+
+TaskFlow now keeps itself up to date. It checks for a new version a little after it starts and
+every few hours, downloads it in the background, and installs it the next time you restart or
+quit TaskFlow. When an update is ready, a **Restart to update** button appears at the top.
+
+- Updates are signed: TaskFlow only installs versions published by its owner.
+- Prefer to choose when? Turn off **Settings → Updates → Install updates automatically**; you'll
+  see **Update now** instead.
+- **Settings → Updates** shows your version and has **Check for updates**.
+
+## Recently deleted
+
+A new **Recently deleted** page (in the sidebar, above Settings) lists the tasks you deleted, by
+the day you deleted them. **Restore** brings a task back with its subtasks and history. **Delete
+forever** removes it for good (it asks first); **Delete all forever** empties the page.
+
+## Right-click menu for tasks
+
+Right-click any task (in lists, the board, calendar, timeline or dashboard) to open it, mark it
+complete or to do, archive it, or delete it, without opening the task panel.
+
+## Upgrading
+
+Run `TaskFlow_1.2.1_x64-setup.exe` over your existing install. Your tasks, history and settings are
+kept. This is the last version you need to install by hand.
+
+---
+
 # TaskFlow 1.2.0
 
 ## Accounts and sync

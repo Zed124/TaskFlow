@@ -3,6 +3,7 @@ mod credentials;
 mod db;
 mod desktop;
 mod files;
+mod updates;
 
 use tauri::Manager;
 use tauri_plugin_autostart::MacosLauncher;
@@ -14,7 +15,9 @@ const DB_FILE_NAME: &str = "taskflow.db";
 pub fn run() {
     tauri::Builder::default()
         // Must be registered first: a second launch focuses the running instance instead.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| desktop::show_main(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            desktop::show_main(app)
+        }))
         // Remember size/position/maximized, but never visibility: we decide that ourselves.
         .plugin(
             tauri_plugin_window_state::Builder::default()
@@ -27,7 +30,9 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(desktop::DesktopState::default())
+        .manage(updates::UpdateState::default())
         .setup(|app| {
             // %APPDATA%\com.taskflow.app\taskflow.db
             let dir = app.path().app_data_dir()?;
@@ -64,6 +69,9 @@ pub fn run() {
             credentials::credential_get,
             credentials::credential_set,
             credentials::credential_delete,
+            updates::update_check,
+            updates::update_download,
+            updates::update_install,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TaskFlow");

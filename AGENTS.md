@@ -16,20 +16,21 @@ Read before substantial work:
 
 Toolchain: Node 26 LTS, Rust stable (MSVC), VS 2022 Build Tools (C++ workload), WebView2.
 
-| Task                     | Command                                                                                                                                               |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install deps             | `npm install`                                                                                                                                         |
-| Run app (dev)            | `npm run tauri dev`                                                                                                                                   |
-| Typecheck · lint · tests | `npm run check`                                                                                                                                       |
-| Typecheck                | `npm run typecheck`                                                                                                                                   |
-| Lint / format            | `npm run lint` · `npm run format`                                                                                                                     |
-| TS tests                 | `npm test` (Vitest, uses `node:sqlite`, requires Node ≥ 22.13)                                                                                        |
-| Rust tests               | `npm run test:rust`                                                                                                                                   |
-| Production build         | `npm run tauri build` → `src-tauri/target/release/bundle/`                                                                                            |
-| Perf check (10k tasks)   | `$env:PERF=1; npm run perf` (skipped in normal test runs)                                                                                             |
-| Accessibility audit      | `npm run a11y` (with `scripts/dev-inspect.ps1` running)                                                                                               |
-| Regenerate app icons     | `npm run icons` (from the owner's `app-icon.svg`)                                                                                                     |
-| README screenshots       | seed the demo profile (see `src/test/demo/seed-demo.test.ts`), run `dev-inspect.ps1 -Identifier com.taskflow.demo`, save shots to `docs/screenshots/` |
+| Task                     | Command                                                                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install deps             | `npm install`                                                                                                                                             |
+| Run app (dev)            | `npm run tauri dev`                                                                                                                                       |
+| Typecheck · lint · tests | `npm run check`                                                                                                                                           |
+| Typecheck                | `npm run typecheck`                                                                                                                                       |
+| Lint / format            | `npm run lint` · `npm run format`                                                                                                                         |
+| TS tests                 | `npm test` (Vitest, uses `node:sqlite`, requires Node ≥ 22.13)                                                                                            |
+| Rust tests               | `npm run test:rust`                                                                                                                                       |
+| Production build         | `npm run tauri build` → `src-tauri/target/release/bundle/`                                                                                                |
+| Release (self-updating)  | bump the version, add its RELEASE_NOTES.md section, push, then `powershell -File scripts/release.ps1 -Title "…"` (builds, signs, publishes `latest.json`) |
+| Perf check (10k tasks)   | `$env:PERF=1; npm run perf` (skipped in normal test runs)                                                                                                 |
+| Accessibility audit      | `npm run a11y` (with `scripts/dev-inspect.ps1` running)                                                                                                   |
+| Regenerate app icons     | `npm run icons` (from the owner's `app-icon.svg`)                                                                                                         |
+| README screenshots       | seed the demo profile (see `src/test/demo/seed-demo.test.ts`), run `dev-inspect.ps1 -Identifier com.taskflow.demo`, save shots to `docs/screenshots/`     |
 
 Before you say a change is done: run `npm run check`. Run `npm run test:rust` if you touched Rust, and `npm run tauri build` at milestones.
 
@@ -96,6 +97,7 @@ Brand: the logo is the owner's `app-icon.svg` (also drawn in `sidebar.tsx`). Nev
 Views: every list is a `TaskFilter` (see `domain/smart-lists.ts`); add a view by adding a filter,
 not a new query. Board moves go through `tasks.move` (status + position in one transaction).
 Task drawer: open any task with `useTaskDrawer().open(id)` (it sets `?task=<id>`).
+Updates: installed copies update themselves from the latest GitHub release (`src-tauri/src/updates.rs`, `features/updates/`). Only `scripts/release.ps1` publishes releases: it signs the installer with the owner's key (`%USERPROFILE%\.tauri\taskflow-updater.key`, never in the repo) and uploads `latest.json`. Debug builds never update themselves. Changing the release format (the endpoint or `latest.json`) must keep older installs working.
 Recently deleted: `/deleted` lists soft-deleted tasks (`tasks.listDeleted`); "Delete forever" (`tasks.purge`) is the explicit purge of rule 4.
 Task right-click menu: wrap any element that shows a task in `TaskContextMenu` (`features/tasks/components/task-context-menu.tsx`; Open, complete/reopen, archive, delete).
 Adding a migration: create `src/db/migrations/NNNN_name.sql` (the next number) and extend `src/db/schema.test.ts`.
