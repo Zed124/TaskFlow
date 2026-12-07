@@ -8,7 +8,7 @@
 // Usage: node drive-webview.mjs <port> <steps-json-file>
 // Commands file: array of steps:
 //   {"eval": "js expression"} | {"shot": "path.png"} | {"wait": ms}
-//   {"click": "css selector"} | {"type": "text"} | {"key": "Enter", "ctrl": true}
+//   {"click": "css selector"} | {"rightclick": "css selector"} | {"type": "text"} | {"key": "Enter", "ctrl": true}
 //   {"hash": "#/board"}
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -53,19 +53,17 @@ for (const step of steps) {
     await evaluate(`location.hash = ${JSON.stringify(step.hash)}`);
     await sleep(500);
   }
-  if (step.click) {
+  for (const [kind, button] of [
+    ["click", "left"],
+    ["rightclick", "right"],
+  ]) {
+    if (!step[kind]) continue;
     const box =
-      await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(step.click)});
+      await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(step[kind])});
       if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
-    if (!box) throw new Error(`not found: ${step.click}`);
+    if (!box) throw new Error(`not found: ${step[kind]}`);
     for (const type of ["mousePressed", "mouseReleased"])
-      await send("Input.dispatchMouseEvent", {
-        type,
-        x: box.x,
-        y: box.y,
-        button: "left",
-        clickCount: 1,
-      });
+      await send("Input.dispatchMouseEvent", { type, x: box.x, y: box.y, button, clickCount: 1 });
     await sleep(250);
   }
   if (step.drag) {

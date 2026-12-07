@@ -43,6 +43,7 @@ import { useTaskDrawer } from "@/features/tasks/use-task-drawer";
 import { useTaskList } from "@/features/tasks/use-task-list";
 import { useProjects } from "@/features/projects/use-projects";
 import { ListTree } from "lucide-react";
+import { TaskContextMenu } from "@/features/tasks/components/task-context-menu";
 
 type Columns = Record<TaskStatus, string[]>;
 
@@ -403,23 +404,25 @@ function SortableCard({ task, onOpen }: { task: TaskListItem; onOpen: (id: strin
     id: task.id,
   });
   return (
-    <div
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn(
-        "rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent",
-        isDragging && "opacity-30",
-      )}
-      {...attributes}
-      {...listeners}
-      onClick={() => onOpen(task.id)}
-      onKeyDown={(e) => {
-        listeners?.onKeyDown?.(e);
-        if (e.key === "Enter" && !e.defaultPrevented) onOpen(task.id);
-      }}
-    >
-      <CardBody task={task} />
-    </div>
+    <TaskContextMenu task={task}>
+      <div
+        ref={setNodeRef}
+        style={{ transform: CSS.Translate.toString(transform), transition }}
+        className={cn(
+          "rounded-md outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          isDragging && "opacity-30",
+        )}
+        {...attributes}
+        {...listeners}
+        onClick={() => onOpen(task.id)}
+        onKeyDown={(e) => {
+          listeners?.onKeyDown?.(e);
+          if (e.key === "Enter" && !e.defaultPrevented) onOpen(task.id);
+        }}
+      >
+        <CardBody task={task} />
+      </div>
+    </TaskContextMenu>
   );
 }
 

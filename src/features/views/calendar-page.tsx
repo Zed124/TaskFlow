@@ -26,6 +26,7 @@ import { useTaskDrawer } from "@/features/tasks/use-task-drawer";
 import { useTaskList } from "@/features/tasks/use-task-list";
 import { groupBy } from "@/lib/group-by";
 import { useNow } from "./use-now";
+import { TaskContextMenu } from "@/features/tasks/components/task-context-menu";
 
 type View = "month" | "week";
 const MONTH_CELL_LIMIT = 3;
@@ -170,20 +171,24 @@ export function CalendarPage() {
 function TaskChip({ task, onOpen }: { task: TaskListItem; onOpen: (id: string) => void }) {
   const closed = task.status === "completed" || task.status === "cancelled";
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(task.id)}
-      title={task.title}
-      className={cn(
-        "flex min-w-0 items-center gap-1.5 rounded-xs px-1 py-0.5 text-start text-xs hover:bg-hover",
-        closed ? "text-fg-subtle line-through" : "text-fg",
-        task.priority === "urgent" && !closed && "bg-danger/10",
-      )}
-    >
-      <StatusIcon status={task.status} className="size-3" />
-      {task.dueTime && <span className="shrink-0 text-fg-subtle tabular-nums">{task.dueTime}</span>}
-      <span className="truncate">{task.title}</span>
-    </button>
+    <TaskContextMenu task={task}>
+      <button
+        type="button"
+        onClick={() => onOpen(task.id)}
+        title={task.title}
+        className={cn(
+          "flex min-w-0 items-center gap-1.5 rounded-xs px-1 py-0.5 text-start text-xs hover:bg-hover",
+          closed ? "text-fg-subtle line-through" : "text-fg",
+          task.priority === "urgent" && !closed && "bg-danger/10",
+        )}
+      >
+        <StatusIcon status={task.status} className="size-3" />
+        {task.dueTime && (
+          <span className="shrink-0 text-fg-subtle tabular-nums">{task.dueTime}</span>
+        )}
+        <span className="truncate">{task.title}</span>
+      </button>
+    </TaskContextMenu>
   );
 }
 

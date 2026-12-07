@@ -21,6 +21,7 @@ import { useSetting } from "@/features/settings/use-settings";
 import { StatusIcon } from "@/features/tasks/components/status-icon";
 import { useTaskDrawer } from "@/features/tasks/use-task-drawer";
 import { useNow } from "./use-now";
+import { TaskContextMenu } from "@/features/tasks/components/task-context-menu";
 
 const DAYS = 35;
 const DAY_PX = 30;
@@ -140,23 +141,22 @@ export function TimelinePage() {
             )}
 
             {rows.map(({ task, span }) => (
-              <div
-                key={task.id}
-                className="group flex h-9 items-center border-b border-line/50 hover:bg-hover"
-              >
-                <button
-                  type="button"
-                  onClick={() => open(task.id)}
-                  className="sticky start-0 z-10 flex h-full shrink-0 items-center gap-2 bg-canvas px-(--tf-page-x) text-start text-sm group-hover:bg-raised"
-                  style={{ width: LABEL_PX }}
-                >
-                  <StatusIcon status={task.status} />
-                  <span className="truncate text-fg">{task.title}</span>
-                </button>
-                <div className="relative h-full" style={{ width: DAYS * DAY_PX }}>
-                  <Bar task={task} span={span} onOpen={open} />
+              <TaskContextMenu key={task.id} task={task}>
+                <div className="group flex h-9 items-center border-b border-line/50 hover:bg-hover">
+                  <button
+                    type="button"
+                    onClick={() => open(task.id)}
+                    className="sticky start-0 z-10 flex h-full shrink-0 items-center gap-2 bg-canvas px-(--tf-page-x) text-start text-sm group-hover:bg-raised"
+                    style={{ width: LABEL_PX }}
+                  >
+                    <StatusIcon status={task.status} />
+                    <span className="truncate text-fg">{task.title}</span>
+                  </button>
+                  <div className="relative h-full" style={{ width: DAYS * DAY_PX }}>
+                    <Bar task={task} span={span} onOpen={open} />
+                  </div>
                 </div>
-              </div>
+              </TaskContextMenu>
             ))}
           </div>
           <p className="px-(--tf-page-x) py-3 text-xs text-fg-subtle">{t("timeline.undated")}</p>

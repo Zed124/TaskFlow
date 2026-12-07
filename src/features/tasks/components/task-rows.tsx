@@ -4,6 +4,7 @@ import { useTaskActions } from "../use-task-actions";
 import { useTaskDrawer } from "../use-task-drawer";
 import { useWindowedRange } from "../use-window";
 import { TaskRow } from "./task-row";
+import { TaskContextMenu } from "./task-context-menu";
 
 /** Above this many rows, only the visible slice is rendered (rows have a fixed height). */
 const WINDOW_THRESHOLD = 150;
@@ -36,19 +37,21 @@ export function TaskRows({
       }
     >
       {tasks.slice(start, end).map((task, i) => (
-        <div
-          role="listitem"
-          key={task.id}
-          aria-setsize={tasks.length}
-          aria-posinset={start + i + 1}
-        >
-          <TaskRow
-            task={task}
-            onOpen={open}
-            onStatusChange={(id, status) => setStatus.mutate({ id, status })}
-            showProject={showProject}
-          />
-        </div>
+        <TaskContextMenu key={task.id} task={task}>
+          <div
+            role="listitem"
+            aria-setsize={tasks.length}
+            aria-posinset={start + i + 1}
+            className="data-[state=open]:bg-hover"
+          >
+            <TaskRow
+              task={task}
+              onOpen={open}
+              onStatusChange={(id, status) => setStatus.mutate({ id, status })}
+              showProject={showProject}
+            />
+          </div>
+        </TaskContextMenu>
       ))}
     </div>
   );

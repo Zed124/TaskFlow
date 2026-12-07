@@ -21,6 +21,7 @@ import { useTaskDrawer } from "@/features/tasks/use-task-drawer";
 import { useTaskList } from "@/features/tasks/use-task-list";
 import { useTodayKey } from "@/features/views/use-now";
 import { CompletionChart } from "./completion-chart";
+import { TaskContextMenu } from "@/features/tasks/components/task-context-menu";
 
 const LIMIT = 6;
 
@@ -178,21 +179,23 @@ function MiniRow({
 }) {
   const closed = task.status === "completed" || task.status === "cancelled";
   return (
-    <li className="flex h-8 items-center gap-1.5 rounded-sm px-2 hover:bg-hover">
-      <StatusToggle status={task.status} onChange={onStatus} />
-      <button
-        type="button"
-        onClick={() => onOpen(task.id)}
-        className={cn(
-          "min-w-0 flex-1 truncate text-start text-sm",
-          closed ? "text-fg-subtle line-through" : "text-fg",
-        )}
-      >
-        {task.title}
-      </button>
-      <PriorityIcon priority={task.priority} className="size-3.5" />
-      <DueLabel dueDate={task.dueDate} dueTime={task.dueTime} status={task.status} />
-    </li>
+    <TaskContextMenu task={task}>
+      <li className="flex h-8 items-center gap-1.5 rounded-sm px-2 hover:bg-hover">
+        <StatusToggle status={task.status} onChange={onStatus} />
+        <button
+          type="button"
+          onClick={() => onOpen(task.id)}
+          className={cn(
+            "min-w-0 flex-1 truncate text-start text-sm",
+            closed ? "text-fg-subtle line-through" : "text-fg",
+          )}
+        >
+          {task.title}
+        </button>
+        <PriorityIcon priority={task.priority} className="size-3.5" />
+        <DueLabel dueDate={task.dueDate} dueTime={task.dueTime} status={task.status} />
+      </li>
+    </TaskContextMenu>
   );
 }
 

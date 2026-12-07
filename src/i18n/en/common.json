@@ -188,6 +188,7 @@
       "otherTask": "Timer is running on “{{title}}”. Starting here stops that one."
     },
     "actions": {
+      "open": "Open task",
       "delete": "Delete task",
       "deleteConfirmTitle": "Delete “{{title}}”?",
       "deleteConfirmBody": "The task and its subtasks move out of your lists. Their history is kept, and you can restore the task from the notification that follows.",

@@ -96,6 +96,7 @@ Brand: the logo is the owner's `app-icon.svg` (also drawn in `sidebar.tsx`). Nev
 Views: every list is a `TaskFilter` (see `domain/smart-lists.ts`); add a view by adding a filter,
 not a new query. Board moves go through `tasks.move` (status + position in one transaction).
 Task drawer: open any task with `useTaskDrawer().open(id)` (it sets `?task=<id>`).
+Task right-click menu: wrap any element that shows a task in `TaskContextMenu` (`features/tasks/components/task-context-menu.tsx`; Open, complete/reopen, archive, delete).
 Adding a migration: create `src/db/migrations/NNNN_name.sql` (the next number) and extend `src/db/schema.test.ts`.
 Search: no FTS5 (keep the SQL runnable on any SQLite engine). Tasks, projects, categories and notes carry a folded `search_text` that the repositories write with the text (`foldForSearch`, or `refreshSearchText` after an update). A new searchable field must feed it, and any bulk insert outside the repositories must call `backfillSearchText`.
 
