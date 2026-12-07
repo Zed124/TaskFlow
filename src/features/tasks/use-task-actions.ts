@@ -120,5 +120,25 @@ export function useTaskActions() {
     },
   );
 
-  return { create, update, setStatus, addSubtask, archive, unarchive, remove, restore };
+  // Permanent: no undo (the confirmation dialog says so).
+  const purge = useServiceMutation((s, id: string) => s.tasks.purge(id), {
+    onSuccess: () => toast.info(t("deleted.purged")),
+  });
+
+  const purgeAll = useServiceMutation((s) => s.tasks.purgeAllDeleted(), {
+    onSuccess: (count) => toast.info(t("deleted.purgedAll", { count })),
+  });
+
+  return {
+    create,
+    update,
+    setStatus,
+    addSubtask,
+    archive,
+    unarchive,
+    remove,
+    restore,
+    purge,
+    purgeAll,
+  };
 }

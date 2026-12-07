@@ -11,6 +11,7 @@ import {
   updateTaskSchema,
   type CreateTaskInput,
   type Task,
+  type DeletedTaskItem,
   type TaskListItem,
   type TaskStatus,
   type UpdateTaskPatch,
@@ -433,6 +434,33 @@ export function createTaskService(db: SqlExecutor, clock: Clock) {
         if (task.parentId) {
           await record(ctx, task.parentId, "subtask_removed", { subtaskId: id, title: task.title });
         }
+      });
+    },
+
+    /** What's on the Recently deleted page. */
+    listDeleted(): Promise<DeletedTaskItem[]> {
+      return read.tasks.listDeleted();
+    },
+
+    /**
+     * Deletes a task forever: it, its subtasks and their history are removed and can't be
+     * restored. Only for tasks already in Recently deleted (the explicit purge, rule 4).
+     */
+    purge(id: string): Promise<void> {
+      return write(async ({ r }) => {
+        const task = await r.tasks.get(id, { includeDeleted: true });
+        if (!task) throw new NotFoundError("Task", id);
+        if (!task.deletedAt) throw new ValidationError("Only deleted tasks can be removed forever");
+        await r.tasks.purge(id);
+      });
+    },
+
+    /** Empties Recently deleted. Returns how many entries were removed. */
+    purgeAllDeleted(): Promise<number> {
+      return write(async ({ r }) => {
+        const items = await r.tasks.listDeleted();
+        for (const item of items) await r.tasks.purge(item.id);
+        return items.length;
       });
     },
 

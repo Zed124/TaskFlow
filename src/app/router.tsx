@@ -37,6 +37,10 @@ const CategoriesPage = page(
 );
 const ActivityPage = page(() => import("@/features/activity/activity-page"), "ActivityPage");
 const AnalyticsPage = page(() => import("@/features/analytics/analytics-page"), "AnalyticsPage");
+const RecentlyDeletedPage = page(
+  () => import("@/features/tasks/recently-deleted-page"),
+  "RecentlyDeletedPage",
+);
 const SettingsPage = page(() => import("@/features/settings/settings-page"), "SettingsPage");
 
 /** Pages that exist. Anything else in the sidebar renders its honest "planned" placeholder. */
@@ -55,6 +59,7 @@ const PAGES: Partial<Record<string, ComponentType>> = {
   categories: CategoriesPage,
   activity: ActivityPage,
   analytics: AnalyticsPage,
+  deleted: RecentlyDeletedPage,
   settings: SettingsPage,
 };
 

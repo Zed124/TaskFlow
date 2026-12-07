@@ -251,6 +251,25 @@ describe("syncOnce", () => {
     expect(await b.db.select("SELECT id FROM tasks WHERE id = ?", [t.id])).toEqual([]);
   });
 
+  it("syncs a task deleted forever, with its subtasks and history", async () => {
+    const a = await device();
+    const t = await a.s.tasks.create({ title: "Gone" });
+    const sub = await a.s.tasks.addSubtask(t.id, "Gone too");
+    await a.s.tasks.setStatus(sub.id, "completed");
+    await a.sync();
+    const b = await device();
+    await b.sync();
+    expect(await b.db.select("SELECT id FROM completion_events")).toHaveLength(1);
+
+    await a.s.tasks.delete(t.id);
+    await a.s.tasks.purge(t.id);
+    await a.sync();
+    await b.sync();
+    expect(await b.db.select("SELECT id FROM tasks")).toEqual([]);
+    expect(await b.db.select("SELECT id FROM completion_events")).toEqual([]);
+    expect(await b.s.tasks.listDeleted()).toEqual([]);
+  });
+
   it("syncs a purged project and the tasks it detached", async () => {
     const a = await device();
     const p = await a.s.projects.create({ name: "Old" });

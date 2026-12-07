@@ -13,6 +13,7 @@ import {
   SquareKanban,
   Sun,
   Tags,
+  Trash2,
   TriangleAlert,
   CalendarClock,
 } from "lucide-react";
@@ -129,6 +130,13 @@ export const navItems: readonly NavItem[] = [
     icon: History,
     labelKey: "nav.activity",
     section: "insights",
+  },
+  {
+    id: "deleted",
+    path: "/deleted",
+    icon: Trash2,
+    labelKey: "nav.deleted",
+    section: "application",
   },
   {
     id: "settings",

@@ -5,7 +5,7 @@ Status: **Proposed (Phase 1)**. The DDL below is the draft of `0001_initial.sql`
 ## 1. Principles
 
 1. **Current state and history are separate.** `tasks` holds what is true _now_. `activity_events`, `completion_events`, `status_intervals` and `work_sessions` hold what _happened_. History rows are append-only: they are never updated, except to close an open interval or mark a completion as reopened.
-2. **Nothing historical is destroyed by normal use.** Archive sets `archived_at`. Delete sets `deleted_at` (a soft delete, which is undoable). Only an explicit "purge" ever hard-deletes, and `ON DELETE CASCADE` then removes dependent history with it.
+2. **Nothing historical is destroyed by normal use.** Archive sets `archived_at`. Delete sets `deleted_at` (a soft delete, which is undoable). Only an explicit "purge" ever hard-deletes, and `ON DELETE CASCADE` then removes dependent history with it. For tasks that is **Delete forever** on the Recently deleted page (`tasks.purge` / `tasks.purgeAllDeleted`, deleted tasks only); the sync triggers send the cascaded deletes to the account.
 3. **The DB enforces invariants where it cheaply can** through CHECK constraints, foreign keys, and partial unique indexes such as "one open interval per task". Services enforce the rest inside transactions.
 4. **Formats are fixed.** Instants are UTC ISO-8601 with milliseconds (`...Z`). Calendar dates are `YYYY-MM-DD`. IDs are UUIDv7 text.
 

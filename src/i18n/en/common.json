@@ -43,6 +43,7 @@
     "categories": "Categories",
     "analytics": "Analytics",
     "activity": "Activity history",
+    "deleted": "Recently deleted",
     "settings": "Settings",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
@@ -820,5 +821,28 @@
     "update_required": "Another device uses a newer TaskFlow. Update this one to keep syncing.",
     "error": "Sync problem: {{message}}",
     "justNow": "just now"
+  },
+  "deleted": {
+    "intro": "Deleted tasks stay here until you delete them forever. Restoring a task brings back its subtasks and history.",
+    "purgeAllButton": "Delete all forever",
+    "emptyTitle": "Nothing deleted",
+    "emptyBody": "Tasks you delete show up here, so you can bring them back.",
+    "restore": "Restore",
+    "restoreParentFirst": "Restore “{{title}}” first",
+    "purge": "Delete forever",
+    "purgeTitle": "Delete “{{title}}” forever?",
+    "purgeBody": "The task, its subtasks and their history (completions, tracked time and activity) are removed for good, on this PC and (if you're signed in) from your account. This can't be undone.",
+    "purgeAllTitle_one": "Delete {{count}} task forever?",
+    "purgeAllTitle_other": "Delete {{count}} tasks forever?",
+    "purgeAllBody": "Everything in Recently deleted, with subtasks and history, is removed for good, on this PC and (if you're signed in) from your account. This can't be undone.",
+    "purged": "Task deleted forever",
+    "purgedAll_one": "{{count}} task deleted forever",
+    "purgedAll_other": "{{count}} tasks deleted forever",
+    "subtaskOf": "Subtask of {{title}}",
+    "withSubtasks_one": "+{{count}} subtask",
+    "withSubtasks_other": "+{{count}} subtasks",
+    "deletedAt": "Deleted {{date}}",
+    "deletedAtFull": "Deleted {{date}}",
+    "listLabel": "Deleted tasks"
   }
 }

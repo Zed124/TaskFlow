@@ -49,6 +49,17 @@ export interface TaskListItem extends Task {
   subtaskDoneCount: number;
 }
 
+/** A task on the Recently deleted page: what was deleted in one go, newest first. */
+export interface DeletedTaskItem extends TaskListItem {
+  deletedAt: IsoInstant;
+  /** Set when a subtask was deleted on its own. */
+  parentTitle: string | null;
+  /** The parent is deleted too (separately): restore it first. */
+  parentDeleted: boolean;
+  /** Subtasks deleted together with this task (they come back with it). */
+  deletedSubtaskCount: number;
+}
+
 export function isOpenStatus(status: TaskStatus): boolean {
   return status === "todo" || status === "in_progress";
 }

@@ -24,6 +24,7 @@ const ROUTES = [
   "#/categories",
   "#/analytics",
   "#/activity",
+  "#/deleted",
   "#/settings",
 ];
 

@@ -134,7 +134,9 @@ What doesn't sync: settings (per device), backup history, the notification log.
 
 - Undo is an in-memory, per-session stack of **compensating commands**. Each undoable service call returns an inverse (for example, `moveTask(id, from→to)` returns `moveTask(id, to→from)`).
 - History stays append-only. Undoing a status change records a _new_ status-change event with `payload.undo = true`, and completion records are never deleted. The undone action's effect is reversed, but the fact that it happened stays on record.
-- Delete is a soft delete, so undoing a delete is a restore.
+- Delete is a soft delete, so undoing a delete is a restore. Deleted tasks are listed on the
+  Recently deleted page (`features/tasks/recently-deleted-page.tsx`), where they can be restored
+  or deleted forever (the only hard delete of tasks; no undo, so it asks first).
 - After a destructive or batch action, a toast offers "Undo" for about 8 seconds. `Ctrl+Z` also triggers undo when focus is not in a text field.
 
 ## 9. Search

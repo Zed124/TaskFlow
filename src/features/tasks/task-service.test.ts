@@ -288,6 +288,71 @@ describe("subtasks", () => {
   });
 });
 
+describe("recently deleted", () => {
+  it("lists what was deleted in one go, newest first, subtasks folded into their parent", async () => {
+    const parent = await services.tasks.create({ title: "Parent" });
+    await services.tasks.addSubtask(parent.id, "Goes with parent");
+    const keep = await services.tasks.create({ title: "Keeper" });
+    const alone = await services.tasks.addSubtask(keep.id, "Deleted alone");
+    await services.tasks.create({ title: "Not deleted" });
+
+    await services.tasks.delete(parent.id);
+    clock.advance(HOUR);
+    await services.tasks.delete(alone.id);
+
+    const items = await services.tasks.listDeleted();
+    expect(items.map((i) => [i.title, i.parentTitle, i.deletedSubtaskCount])).toEqual([
+      ["Deleted alone", "Keeper", 0],
+      ["Parent", null, 1],
+    ]);
+    expect(items[1]?.deletedAt).toBe("2026-11-23T09:00:00.000Z");
+
+    await services.tasks.restore(parent.id);
+    expect((await services.tasks.listDeleted()).map((i) => i.title)).toEqual(["Deleted alone"]);
+
+    // A subtask whose parent was deleted afterwards must wait for the parent.
+    clock.advance(HOUR);
+    await services.tasks.delete(keep.id);
+    const [, waiting] = await services.tasks.listDeleted();
+    expect(waiting).toMatchObject({ title: "Deleted alone", parentDeleted: true });
+  });
+
+  it("purges a deleted task with its subtasks and history, and only deleted tasks", async () => {
+    const parent = await services.tasks.create({ title: "P" });
+    const sub = await services.tasks.addSubtask(parent.id, "S");
+    await services.tasks.setStatus(sub.id, "completed");
+    const other = await services.tasks.create({ title: "Other" });
+    await expect(services.tasks.purge(other.id)).rejects.toBeInstanceOf(ValidationError);
+
+    await services.tasks.delete(parent.id);
+    await services.tasks.purge(parent.id);
+    expect(await services.tasks.listDeleted()).toEqual([]);
+    expect(await db.select("SELECT id FROM tasks WHERE id IN (?, ?)", [parent.id, sub.id])).toEqual(
+      [],
+    );
+    expect(await db.select("SELECT id FROM completion_events")).toEqual([]);
+    expect(await services.activity.listForTask(parent.id)).toEqual([]);
+    await expect(services.tasks.restore(parent.id)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(services.tasks.purge(parent.id)).rejects.toBeInstanceOf(NotFoundError);
+    expect(await services.tasks.get(other.id)).not.toBeNull();
+  });
+
+  it("empties Recently deleted in one go", async () => {
+    const a = await services.tasks.create({ title: "A" });
+    const b = await services.tasks.create({ title: "B" });
+    const sub = await services.tasks.addSubtask(b.id, "B1");
+    await services.tasks.create({ title: "Stays" });
+    await services.tasks.delete(sub.id);
+    clock.advance(HOUR);
+    await services.tasks.delete(a.id);
+    await services.tasks.delete(b.id);
+
+    expect(await services.tasks.purgeAllDeleted()).toBe(3);
+    expect(await services.tasks.listDeleted()).toEqual([]);
+    expect((await services.tasks.list()).map((t) => t.title)).toEqual(["Stays"]);
+  });
+});
+
 describe("archiving", () => {
   it("hides archived tasks from default lists without losing them", async () => {
     const t = await services.tasks.create({ title: "Old" });

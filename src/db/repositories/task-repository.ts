@@ -1,4 +1,4 @@
-import type { Task, TaskListItem, TaskPriority, TaskStatus } from "@/domain/task";
+import type { DeletedTaskItem, Task, TaskListItem, TaskPriority, TaskStatus } from "@/domain/task";
 import { NONE, type TaskFilter, type TaskSortField } from "@/domain/task-filter";
 import type { IsoInstant, LocalDate } from "@/lib/time";
 import type { SqlExecutor, SqlValue } from "../executor";
@@ -337,6 +337,42 @@ export function createTaskRepository(db: SqlExecutor) {
         params,
       );
       return rows[0]?.n ?? 0;
+    },
+
+    /**
+     * Deleted tasks as the person deleted them: subtasks that went with their parent are folded
+     * into it (`deleted_subtask_count`); a subtask deleted on its own is listed by itself.
+     */
+    async listDeleted(): Promise<DeletedTaskItem[]> {
+      const rows = await db.select<
+        TaskListRow & {
+          parent_title: string | null;
+          parent_deleted: number;
+          deleted_subtask_count: number;
+        }
+      >(
+        `SELECT ${LIST_COLUMNS}, par.title AS parent_title,
+           par.deleted_at IS NOT NULL AS parent_deleted,
+           (SELECT count(*) FROM tasks s WHERE s.parent_id = t.id AND s.deleted_at = t.deleted_at)
+             AS deleted_subtask_count
+         ${LIST_FROM}
+         LEFT JOIN tasks par ON par.id = t.parent_id
+         WHERE t.deleted_at IS NOT NULL
+           AND (par.id IS NULL OR par.deleted_at IS NULL OR par.deleted_at <> t.deleted_at)
+         ORDER BY t.deleted_at DESC, t.title COLLATE NOCASE`,
+      );
+      return rows.map((r) => ({
+        ...mapListItem(r),
+        deletedAt: r.deleted_at as IsoInstant,
+        parentTitle: r.parent_title,
+        parentDeleted: r.parent_deleted === 1,
+        deletedSubtaskCount: r.deleted_subtask_count,
+      }));
+    },
+
+    /** Permanently removes a task. Its subtasks and history go with it (foreign-key cascade). */
+    async purge(id: string): Promise<void> {
+      await db.execute("DELETE FROM tasks WHERE id = ?", [id]);
     },
 
     /** Direct children, including archived ones; excludes deleted. */
