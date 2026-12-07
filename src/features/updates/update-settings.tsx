@@ -1,10 +1,11 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Row, Section } from "@/features/settings/settings-rows";
 import { useSetting } from "@/features/settings/use-settings";
 import { formatRelative } from "@/lib/format";
-import { nativeUpdater } from "@/platform/updater";
+import { appVersion, nativeUpdater } from "@/platform/updater";
 import { useUpdateStatus } from "./update-runner";
 
 /** Settings → Updates: version, the automatic switch, and a manual check. */
@@ -12,6 +13,10 @@ export function UpdateSettings() {
   const { t } = useTranslation();
   const [automatic, setAutomatic] = useSetting("updates.auto");
   const { phase, runner } = useUpdateStatus();
+  const [version, setVersion] = useState(__APP_VERSION__);
+  useEffect(() => {
+    void appVersion().then(setVersion);
+  }, []);
 
   let status: string;
   switch (phase.kind) {
@@ -44,7 +49,7 @@ export function UpdateSettings() {
 
   return (
     <Section title={t("updates.title")}>
-      <Row label={t("updates.version", { version: __APP_VERSION__ })} hint={status}>
+      <Row label={t("updates.version", { version })} hint={status}>
         {waiting ? (
           <Button size="sm" variant="primary" onClick={() => void runner?.installNow()}>
             {t(phase.kind === "ready" ? "updates.restart" : "updates.install")}

@@ -864,7 +864,7 @@
       "available": "TaskFlow {{version}} is available.",
       "downloading": "Downloading TaskFlow {{version}}…",
       "ready": "TaskFlow {{version}} is ready to install.",
-      "error": "Couldn't check for updates: {{message}}"
+      "error": "The last update attempt failed: {{message}}. TaskFlow tries again in a few hours."
     }
   }
 }

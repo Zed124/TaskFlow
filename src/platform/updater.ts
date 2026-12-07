@@ -2,6 +2,7 @@
  * Native self-update (src-tauri/src/updates.rs). Outside Tauri, and in development builds,
  * updates are off: `enabled` is false and nothing is ever found.
  */
+import { getVersion } from "@tauri-apps/api/app";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 
 export interface UpdateInfo {
@@ -20,6 +21,11 @@ export interface Updater {
 }
 
 const enabled = isTauri() && !import.meta.env.DEV;
+
+/** The running app's version (what updates compare against); the build's in a browser tab. */
+export async function appVersion(): Promise<string> {
+  return isTauri() ? getVersion() : __APP_VERSION__;
+}
 
 export const nativeUpdater: Updater = {
   enabled,
