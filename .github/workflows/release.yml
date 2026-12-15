@@ -1,0 +1,145 @@
+# Builds TaskFlow for Windows and macOS and publishes a GitHub release that installed copies
+# update to by themselves.
+#
+# - Push a tag "v<version>" (scripts/release.ps1 does it after its checks): builds all three
+#   targets, signs the update files, and publishes the release with latest.json.
+# - Run it by hand (Actions → Release → Run workflow): a test build of all three targets, not
+#   signed and not published. The installers are kept as the run's artifacts for a week.
+#
+# Needs the repository secret TAURI_SIGNING_PRIVATE_KEY (the contents of the owner's
+# taskflow-updater.key) for tag builds.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - name: macos-apple-silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+            arch: aarch64
+          - name: macos-intel
+            os: macos-latest
+            target: x86_64-apple-darwin
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} doesn't match package.json version ${version}"
+            exit 1
+          fi
+          grep -q "^version = \"${version}\"" src-tauri/Cargo.toml || {
+            echo "::error::src-tauri/Cargo.toml doesn't have version ${version}"; exit 1; }
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.target }}
+
+      - run: npm ci
+
+      - name: Build (signed)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::The TAURI_SIGNING_PRIVATE_KEY secret is not set"; exit 1
+          fi
+          npx tauri build --target ${{ matrix.target }}
+
+      - name: Build (test, unsigned)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: npx tauri build --target ${{ matrix.target }} --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Collect installers
+        run: |
+          version=$(node -p "require('./package.json').version")
+          b="src-tauri/target/${{ matrix.target }}/release/bundle"
+          mkdir -p out
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp "$b"/nsis/TaskFlow_${version}_x64-setup.exe* "$b"/msi/TaskFlow_${version}_x64_en-US.msi out/
+          else
+            cp "$b"/dmg/*.dmg out/
+            # Both Mac builds produce TaskFlow.app.tar.gz: name them per architecture.
+            for f in "$b"/macos/TaskFlow.app.tar.gz*; do
+              [ -e "$f" ] && cp "$f" "out/TaskFlow_${version}_${{ matrix.arch }}${f##*/TaskFlow}"
+            done
+          fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.name }}
+          path: out/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Write latest.json and the release notes
+        run: node scripts/release-manifest.mjs dist "${GITHUB_REF_NAME#v}" "${{ github.repository }}"
+
+      # Created as a draft and published once every file is uploaded, so installed copies never
+      # see a latest.json whose files aren't there yet.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          gh release create "$GITHUB_REF_NAME" --repo "${{ github.repository }}" --draft \
+            --verify-tag --title "$(cat title.txt)" --notes-file notes.md \
+            TaskFlow_* latest.json
+          gh release edit "$GITHUB_REF_NAME" --repo "${{ github.repository }}" --draft=false --latest

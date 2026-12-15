@@ -109,7 +109,7 @@ Last run: 2026-11-26 by Claude. R3 passed (measurements are in the roadmap; regr
 
 ## Updates (1.2.1)
 
-Needs two published releases: install the older one, then publish a newer one with `scripts/release.ps1`.
+Needs two published releases: install the older one, then publish a newer one with `scripts/release.ps1` (the release workflow builds it).
 
 | #   | Step                                                               | Expected                                                                                                 |
 | --- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
@@ -126,6 +126,33 @@ Last run: 2026-12-07 by Claude, before publishing 1.2.1. Three signed release bu
 - U2 passed: "Restart to update" installed 1.2.3 and reopened the app by itself.
 - Tampered update: a "1.2.4" whose signature didn't match the file was refused ("The signature verification failed"), and nothing was installed.
 - Not run: U4, U5, and the real GitHub endpoint (only checkable once a newer release exists after 1.2.1).
+
+## Right-click menu and sidebar (1.3.0)
+
+| #   | Step                                                                      | Expected                                                                                              |
+| --- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| C1  | Right-click a task in All tasks, the board, calendar, timeline, dashboard | The menu shows Edit task, complete, timer, Status/Priority/Due date/Project/Category, Duplicate, etc. |
+| C2  | Priority → Urgent, Due date → Tomorrow                                    | The row updates at once; Ctrl+Z undoes each change.                                                   |
+| C3  | Duplicate a task with subtasks                                            | "(copy)" appears with the same fields and copies of the subtasks, all To do. Undo removes it.         |
+| C4  | Right-click a sidebar tab → Hide                                          | The tab disappears. Hidden tabs → it brings it back; the Dashboard has no Hide item.                  |
+| C5  | Settings → Sidebar → Tabs                                                 | One switch per page; the Dashboard's is on and disabled.                                              |
+
+Last run: 2026-12-15 by Claude in the dev app (demo profile) over DevTools. C1 (All tasks), C2, C3 (without subtasks; subtasks are covered by `task-service.test.ts`), C4 and C5 passed; the test edits were undone afterwards.
+
+## macOS (1.3.0)
+
+Built by the release workflow; nobody has run these on a Mac yet. Install from the `.dmg` into Applications.
+
+| #   | Step                                                               | Expected                                                                                         |
+| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| M1  | Open TaskFlow the first time                                       | macOS refuses; System Settings → Privacy & Security → Open Anyway opens it.                      |
+| M2  | Sign in, quit (⌘Q), open again                                     | Still signed in (Keychain). ⌘Q flushes edits like Tray → Quit.                                   |
+| M3  | Shortcut hints and ⌘K, ⌘N, ⌘Z, ⌘B                                  | Hints show ⌘; each shortcut works. Ctrl+K does nothing.                                          |
+| M4  | Click the red close button, then click the Dock icon               | The window hides (menu bar icon stays), and the Dock icon brings it back.                        |
+| M5  | Menu bar icon → New task…, timer lines, Quit                       | Same as W3 to W5 on Windows.                                                                     |
+| M6  | Settings → Start with macOS on, then sign out and in               | TaskFlow starts in the menu bar with no window.                                                  |
+| M7  | Settings → Send test notification                                  | macOS asks to allow notifications once, then shows it.                                           |
+| M8  | With a newer release published, wait about 30 s, Restart to update | The update installs and TaskFlow reopens on it (may ask once for Keychain access: Always Allow). |
 
 ## Windows integration (Phase 6)
 

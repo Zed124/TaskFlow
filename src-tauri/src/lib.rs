@@ -73,6 +73,7 @@ pub fn run() {
             updates::update_download,
             updates::update_install,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running TaskFlow");
+        .build(tauri::generate_context!())
+        .expect("error while building TaskFlow")
+        .run(desktop::on_run_event);
 }

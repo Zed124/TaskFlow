@@ -1,10 +1,27 @@
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Eye, EyeOff, PanelLeftClose, PanelLeftOpen, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { IconButton } from "@/components/ui/icon-button";
 import { Tooltip } from "@/components/ui/tooltip";
-import { navItems, navSections, type NavItem } from "../navigation";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import { useSetting } from "@/features/settings/use-settings";
+import {
+  canHideNavItem,
+  navItems,
+  navSections,
+  visibleNavItems,
+  type NavItem,
+} from "../navigation";
 
 interface SidebarProps {
   collapsed: boolean;
@@ -13,6 +30,8 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { t } = useTranslation();
+  const [hidden] = useSetting("ui.hiddenNav");
+  const visible = visibleNavItems(hidden);
 
   return (
     <aside
@@ -43,7 +62,8 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2 pb-3"
       >
         {navSections.map((section) => {
-          const items = navItems.filter((item) => item.section === section.id);
+          const items = visible.filter((item) => item.section === section.id);
+          if (items.length === 0) return null;
           return (
             <div key={section.id} className="mt-3 first:mt-1">
               {collapsed ? (
@@ -68,6 +88,48 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   );
 }
 
+/** Right-click a sidebar tab: hide it, bring back hidden ones, or open the sidebar settings. */
+function NavMenuItems({ item }: { item: NavItem }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [hidden, setHidden] = useSetting("ui.hiddenNav");
+  const hiddenItems = navItems.filter((i) => canHideNavItem(i) && hidden.includes(i.id));
+  return (
+    <>
+      {canHideNavItem(item) && (
+        <ContextMenuItem icon={EyeOff} onSelect={() => setHidden([...hidden, item.id])}>
+          {t("nav.hide", { label: t(item.labelKey) })}
+        </ContextMenuItem>
+      )}
+      <ContextMenuSub>
+        <ContextMenuSubTrigger icon={Eye} disabled={hiddenItems.length === 0}>
+          {t("nav.hidden")}
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent>
+          {hiddenItems.map((h) => (
+            <ContextMenuItem
+              key={h.id}
+              icon={h.icon}
+              onSelect={() => setHidden(hidden.filter((id) => id !== h.id))}
+            >
+              {t(h.labelKey)}
+            </ContextMenuItem>
+          ))}
+          <ContextMenuSeparator />
+          <ContextMenuItem onSelect={() => setHidden([])}>{t("nav.showAll")}</ContextMenuItem>
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+      <ContextMenuSeparator />
+      <ContextMenuItem
+        icon={SlidersHorizontal}
+        onSelect={() => void navigate("/settings?section=sidebar")}
+      >
+        {t("nav.customize")}
+      </ContextMenuItem>
+    </>
+  );
+}
+
 function SidebarLink({
   item,
   collapsed,
@@ -79,40 +141,47 @@ function SidebarLink({
 }) {
   const Icon = item.icon;
   return (
-    <Tooltip content={label} side="right" disabled={!collapsed}>
-      <NavLink
-        to={item.path}
-        end
-        aria-label={collapsed ? label : undefined}
-        className={({ isActive }) =>
-          cn(
-            "group relative flex h-[30px] items-center gap-2.5 rounded-sm text-sm transition-colors duration-100",
-            collapsed ? "justify-center" : "px-2",
-            isActive ? "bg-pressed text-fg" : "text-fg-muted hover:bg-hover hover:text-fg",
-          )
-        }
-      >
-        {({ isActive }) => (
-          <>
-            {isActive && (
-              <span
-                className="absolute inset-y-1.5 -start-2 w-[3px] rounded-e-full bg-accent"
-                aria-hidden
-              />
+    <ContextMenu>
+      <Tooltip content={label} side="right" disabled={!collapsed}>
+        <ContextMenuTrigger asChild>
+          <NavLink
+            to={item.path}
+            end
+            aria-label={collapsed ? label : undefined}
+            className={({ isActive }) =>
+              cn(
+                "group relative flex h-[30px] items-center gap-2.5 rounded-sm text-sm transition-colors duration-100",
+                collapsed ? "justify-center" : "px-2",
+                isActive ? "bg-pressed text-fg" : "text-fg-muted hover:bg-hover hover:text-fg",
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <span
+                    className="absolute inset-y-1.5 -start-2 w-[3px] rounded-e-full bg-accent"
+                    aria-hidden
+                  />
+                )}
+                <Icon
+                  className={cn(
+                    "size-4 shrink-0",
+                    isActive ? "text-accent-text" : "text-fg-subtle group-hover:text-fg-muted",
+                  )}
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
+                {!collapsed && <span className="truncate">{label}</span>}
+              </>
             )}
-            <Icon
-              className={cn(
-                "size-4 shrink-0",
-                isActive ? "text-accent-text" : "text-fg-subtle group-hover:text-fg-muted",
-              )}
-              strokeWidth={1.75}
-              aria-hidden
-            />
-            {!collapsed && <span className="truncate">{label}</span>}
-          </>
-        )}
-      </NavLink>
-    </Tooltip>
+          </NavLink>
+        </ContextMenuTrigger>
+      </Tooltip>
+      <ContextMenuContent>
+        <NavMenuItems item={item} />
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 

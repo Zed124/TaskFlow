@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { platformWords } from "@/lib/platform";
 import common from "./en/common.json";
 
 export const defaultNS = "common";
@@ -18,7 +19,8 @@ void i18n.use(initReactI18next).init({
   fallbackLng: "en",
   defaultNS,
   resources,
-  interpolation: { escapeValue: false }, // React already escapes
+  // React already escapes. The default variables let strings say ⌘ / menu bar on a Mac.
+  interpolation: { escapeValue: false, defaultVariables: platformWords },
   returnNull: false,
 });
 

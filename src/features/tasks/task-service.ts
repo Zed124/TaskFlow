@@ -6,6 +6,7 @@ import type { ActivityEventType, ActivityPayload } from "@/domain/activity";
 import { summarizeStatusDurations, type StatusDurationSummary } from "@/domain/durations";
 import {
   createTaskSchema,
+  duplicateTaskSchema,
   statusEventType,
   TASK_STATUSES,
   updateTaskSchema,
@@ -24,6 +25,20 @@ import { parseOrThrow } from "@/lib/validation";
 import { stopActiveForTasks } from "@/features/time-tracking/timer-core";
 import { addDays } from "date-fns";
 import { parseLocalDate } from "@/lib/format";
+
+/** The fields a new task starts with (validated by the caller). */
+type NewTaskFields = Pick<
+  Task,
+  | "projectId"
+  | "categoryId"
+  | "title"
+  | "description"
+  | "notes"
+  | "status"
+  | "priority"
+  | "dueDate"
+  | "dueTime"
+>;
 
 interface Ctx {
   r: Repositories;
@@ -133,6 +148,48 @@ export function createTaskService(db: SqlExecutor, clock: Clock) {
     });
   }
 
+  /** Inserts a new task (already validated) with its first status interval and "created" event. */
+  async function insertTask(ctx: Ctx, data: NewTaskFields, parent: Task | null): Promise<Task> {
+    const { r, now } = ctx;
+    const task: Task = {
+      id: newId(),
+      parentId: parent?.id ?? null,
+      projectId: data.projectId,
+      categoryId: data.categoryId,
+      title: data.title,
+      description: data.description,
+      notes: data.notes,
+      status: data.status,
+      priority: data.priority,
+      dueDate: data.dueDate,
+      dueTime: data.dueTime,
+      remindAt: null,
+      sortOrder: (await r.tasks.maxSortOrder(parent?.id ?? null)) + 1,
+      statusChangedAt: now,
+      completedAt: data.status === "completed" ? now : null,
+      archivedAt: null,
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null,
+    };
+
+    await r.tasks.insert(task);
+    await r.history.openInterval(newId(), task.id, task.status, now);
+    if (task.status === "completed") {
+      await r.history.insertCompletion({
+        id: newId(),
+        taskId: task.id,
+        completedAt: now,
+        completedOn: toLocalDate(new Date(now)),
+        reopenedAt: null,
+      });
+    }
+    await record(ctx, task.id, "created", { title: task.title, parentId: task.parentId });
+    if (parent)
+      await record(ctx, parent.id, "subtask_added", { subtaskId: task.id, title: task.title });
+    return task;
+  }
+
   const service = {
     // ---------------- reads ----------------
 
@@ -186,7 +243,7 @@ export function createTaskService(db: SqlExecutor, clock: Clock) {
     async create(input: CreateTaskInput): Promise<Task> {
       const data = parseOrThrow(createTaskSchema, input);
       return await write(async (ctx) => {
-        const { r, now } = ctx;
+        const { r } = ctx;
         let projectId = data.projectId;
         let parent: Task | null = null;
 
@@ -199,43 +256,26 @@ export function createTaskService(db: SqlExecutor, clock: Clock) {
         await projectRef(r, projectId);
         await categoryRef(r, data.categoryId);
 
-        const task: Task = {
-          id: newId(),
-          parentId: data.parentId,
-          projectId,
-          categoryId: data.categoryId,
-          title: data.title,
-          description: data.description,
-          notes: data.notes,
-          status: data.status,
-          priority: data.priority,
-          dueDate: data.dueDate,
-          dueTime: data.dueTime,
-          remindAt: null,
-          sortOrder: (await r.tasks.maxSortOrder(data.parentId)) + 1,
-          statusChangedAt: now,
-          completedAt: data.status === "completed" ? now : null,
-          archivedAt: null,
-          createdAt: now,
-          updatedAt: now,
-          deletedAt: null,
-        };
+        return insertTask(ctx, { ...data, projectId }, parent);
+      });
+    },
 
-        await r.tasks.insert(task);
-        await r.history.openInterval(newId(), task.id, task.status, now);
-        if (task.status === "completed") {
-          await r.history.insertCompletion({
-            id: newId(),
-            taskId: task.id,
-            completedAt: now,
-            completedOn: toLocalDate(new Date(now)),
-            reopenedAt: null,
-          });
+    /**
+     * Copies a task as a new to-do (same fields, new title), with copies of its subtasks.
+     * History is not copied: the copy starts fresh.
+     */
+    async duplicate(id: string, input: { title: string }): Promise<Task> {
+      const { title } = parseOrThrow(duplicateTaskSchema, input);
+      return await write(async (ctx) => {
+        const source = await requireTask(ctx.r, id);
+        const parent = source.parentId ? await requireTask(ctx.r, source.parentId) : null;
+        const copy = await insertTask(ctx, { ...source, title, status: "todo" }, parent);
+        if (!parent) {
+          for (const child of await ctx.r.tasks.listChildren(id)) {
+            await insertTask(ctx, { ...child, projectId: copy.projectId, status: "todo" }, copy);
+          }
         }
-        await record(ctx, task.id, "created", { title: task.title, parentId: task.parentId });
-        if (parent)
-          await record(ctx, parent.id, "subtask_added", { subtaskId: task.id, title: task.title });
-        return task;
+        return copy;
       });
     },
 

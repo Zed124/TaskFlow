@@ -1,5 +1,5 @@
-//! Secrets kept in the operating system's credential store (Windows Credential Manager), never in
-//! the database or on disk in plain text. The frontend may only use the names in `ALLOWED`.
+//! Secrets kept in the operating system's credential store (Windows Credential Manager, the
+//! macOS Keychain), never in the database or on disk in plain text. The frontend may only use the names in `ALLOWED`.
 
 use keyring::Entry;
 

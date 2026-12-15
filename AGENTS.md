@@ -4,7 +4,7 @@ Guidance for AI coding agents (Codex, Claude Code) and humans working on this re
 
 ## What this is
 
-TaskFlow is a local-first personal task manager for **Windows**, built on Tauri 2 + React + TypeScript + Vite + Tailwind v4 + SQLite. It works fully offline. Optional accounts (Firebase email + password) sync each account's data through its own Turso cloud database; guests keep everything on the device. No embedded AI.
+TaskFlow is a local-first personal task manager for **Windows and macOS**, built on Tauri 2 + React + TypeScript + Vite + Tailwind v4 + SQLite. It works fully offline. Optional accounts (Firebase email + password) sync each account's data through its own Turso cloud database; guests keep everything on the device. No embedded AI.
 
 Read before substantial work:
 
@@ -16,21 +16,21 @@ Read before substantial work:
 
 Toolchain: Node 26 LTS, Rust stable (MSVC), VS 2022 Build Tools (C++ workload), WebView2.
 
-| Task                     | Command                                                                                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install deps             | `npm install`                                                                                                                                             |
-| Run app (dev)            | `npm run tauri dev`                                                                                                                                       |
-| Typecheck · lint · tests | `npm run check`                                                                                                                                           |
-| Typecheck                | `npm run typecheck`                                                                                                                                       |
-| Lint / format            | `npm run lint` · `npm run format`                                                                                                                         |
-| TS tests                 | `npm test` (Vitest, uses `node:sqlite`, requires Node ≥ 22.13)                                                                                            |
-| Rust tests               | `npm run test:rust`                                                                                                                                       |
-| Production build         | `npm run tauri build` → `src-tauri/target/release/bundle/`                                                                                                |
-| Release (self-updating)  | bump the version, add its RELEASE_NOTES.md section, push, then `powershell -File scripts/release.ps1 -Title "…"` (builds, signs, publishes `latest.json`) |
-| Perf check (10k tasks)   | `$env:PERF=1; npm run perf` (skipped in normal test runs)                                                                                                 |
-| Accessibility audit      | `npm run a11y` (with `scripts/dev-inspect.ps1` running)                                                                                                   |
-| Regenerate app icons     | `npm run icons` (from the owner's `app-icon.svg`)                                                                                                         |
-| README screenshots       | seed the demo profile (see `src/test/demo/seed-demo.test.ts`), run `dev-inspect.ps1 -Identifier com.taskflow.demo`, save shots to `docs/screenshots/`     |
+| Task                     | Command                                                                                                                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install deps             | `npm install`                                                                                                                                                                                                           |
+| Run app (dev)            | `npm run tauri dev`                                                                                                                                                                                                     |
+| Typecheck · lint · tests | `npm run check`                                                                                                                                                                                                         |
+| Typecheck                | `npm run typecheck`                                                                                                                                                                                                     |
+| Lint / format            | `npm run lint` · `npm run format`                                                                                                                                                                                       |
+| TS tests                 | `npm test` (Vitest, uses `node:sqlite`, requires Node ≥ 22.13)                                                                                                                                                          |
+| Rust tests               | `npm run test:rust`                                                                                                                                                                                                     |
+| Production build         | `npm run tauri build` → `src-tauri/target/release/bundle/`                                                                                                                                                              |
+| Release (self-updating)  | bump the version, add its `# TaskFlow <v>: <title>` RELEASE_NOTES.md section, push, then `powershell -File scripts/release.ps1` (pushes the tag; GitHub Actions builds Windows + macOS, signs, publishes `latest.json`) |
+| Perf check (10k tasks)   | `$env:PERF=1; npm run perf` (skipped in normal test runs)                                                                                                                                                               |
+| Accessibility audit      | `npm run a11y` (with `scripts/dev-inspect.ps1` running)                                                                                                                                                                 |
+| Regenerate app icons     | `npm run icons` (from the owner's `app-icon.svg`)                                                                                                                                                                       |
+| README screenshots       | seed the demo profile (see `src/test/demo/seed-demo.test.ts`), run `dev-inspect.ps1 -Identifier com.taskflow.demo`, save shots to `docs/screenshots/`                                                                   |
 
 Before you say a change is done: run `npm run check`. Run `npm run test:rust` if you touched Rust, and `npm run tauri build` at milestones.
 
@@ -97,9 +97,11 @@ Brand: the logo is the owner's `app-icon.svg` (also drawn in `sidebar.tsx`). Nev
 Views: every list is a `TaskFilter` (see `domain/smart-lists.ts`); add a view by adding a filter,
 not a new query. Board moves go through `tasks.move` (status + position in one transaction).
 Task drawer: open any task with `useTaskDrawer().open(id)` (it sets `?task=<id>`).
-Updates: installed copies update themselves from the latest GitHub release (`src-tauri/src/updates.rs`, `features/updates/`). Only `scripts/release.ps1` publishes releases: it signs the installer with the owner's key (`%USERPROFILE%\.tauri\taskflow-updater.key`, never in the repo) and uploads `latest.json`. Debug builds never update themselves. Changing the release format (the endpoint or `latest.json`) must keep older installs working.
+Updates: installed copies update themselves from the latest GitHub release (`src-tauri/src/updates.rs`, `features/updates/`). Releases are published only by `.github/workflows/release.yml` on a `v<version>` tag (pushed by `scripts/release.ps1`): it builds Windows and macOS (Apple Silicon + Intel), signs the update files with the owner's key (repository secret `TAURI_SIGNING_PRIVATE_KEY`, a copy of `%USERPROFILE%\.tauri\taskflow-updater.key`; never in the repo) and writes `latest.json` with `scripts/release-manifest.mjs`. Debug builds never update themselves. Changing the release format (the endpoint or `latest.json`) must keep older installs working.
 Recently deleted: `/deleted` lists soft-deleted tasks (`tasks.listDeleted`); "Delete forever" (`tasks.purge`) is the explicit purge of rule 4.
-Task right-click menu: wrap any element that shows a task in `TaskContextMenu` (`features/tasks/components/task-context-menu.tsx`; Open, complete/reopen, archive, delete).
+Task right-click menu: wrap any element that shows a task in `TaskContextMenu` (`features/tasks/components/task-context-menu.tsx`; edit, complete, timer, status/priority/due/project/category submenus, duplicate (`tasks.duplicate`), copy title, archive, delete).
+Sidebar: tabs listed in `ui.hiddenNav` are hidden (`visibleNavItems`); the dashboard can't be hidden. Right-click a tab, or Settings → Sidebar.
+macOS: one codebase. Shortcuts check `isModKey` (`lib/platform.ts`: ⌘ on a Mac, Ctrl elsewhere); write hints as `<Kbd keys={["Ctrl", …]} />` (shown as ⌘ on a Mac) and strings with `{{mod}}`, `{{os}}`, `{{tray}}`, `{{device}}` instead of naming Windows. `src-tauri/tauri.macos.conf.json` overrides the identifier (`com.taskflow.desktop`) and bundle for macOS; keep Windows' `com.taskflow.app` (changing it moves the data folder). macOS can only be built on a Mac or by the release workflow (run it by hand for a test build).
 Adding a migration: create `src/db/migrations/NNNN_name.sql` (the next number) and extend `src/db/schema.test.ts`.
 Search: no FTS5 (keep the SQL runnable on any SQLite engine). Tasks, projects, categories and notes carry a folded `search_text` that the repositories write with the text (`foldForSearch`, or `refreshSearchText` after an update). A new searchable field must feed it, and any bulk insert outside the repositories must call `backfillSearchText`.
 

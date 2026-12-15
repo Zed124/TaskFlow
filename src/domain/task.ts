@@ -114,6 +114,8 @@ export const createTaskSchema = z
 
 export type CreateTaskInput = z.input<typeof createTaskSchema>;
 
+export const duplicateTaskSchema = z.object({ title });
+
 /** Fields editable through `TaskService.update`. Status has its own use case. */
 export const updateTaskSchema = z
   .object({

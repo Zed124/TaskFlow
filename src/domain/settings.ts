@@ -18,6 +18,8 @@ function define<S extends z.ZodType>(schema: S, defaultValue: z.infer<S>) {
  */
 export const settingDefinitions = {
   "ui.sidebarCollapsed": define(z.boolean(), false),
+  /** Sidebar tabs (nav item ids) the user hid. The dashboard can't be hidden. */
+  "ui.hiddenNav": define(z.array(z.string()), []),
   /** Color theme, or "system" to follow Windows. Dark keeps the original look for existing users. */
   "ui.theme": define(z.enum(THEME_CHOICES), "dark"),
   "ui.accent": define(z.enum(ACCENTS), "violet"),

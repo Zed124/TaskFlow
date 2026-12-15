@@ -8,7 +8,8 @@
 // Usage: node drive-webview.mjs <port> <steps-json-file>
 // Commands file: array of steps:
 //   {"eval": "js expression"} | {"shot": "path.png"} | {"wait": ms}
-//   {"click": "css selector"} | {"rightclick": "css selector"} | {"type": "text"} | {"key": "Enter", "ctrl": true}
+//   {"click": "css selector"} | {"rightclick": "css selector"} | {"hover": "css selector"}
+//   {"type": "text"} | {"key": "Enter", "ctrl": true}
 //   {"hash": "#/board"}
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -65,6 +66,20 @@ for (const step of steps) {
     for (const type of ["mousePressed", "mouseReleased"])
       await send("Input.dispatchMouseEvent", { type, x: box.x, y: box.y, button, clickCount: 1 });
     await sleep(250);
+  }
+  if (step.hover) {
+    // Moves the pointer onto the element in a few steps (opens submenus, tooltips).
+    const box =
+      await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(step.hover)});
+      if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    if (!box) throw new Error(`not found: ${step.hover}`);
+    for (let i = 0; i < 4; i++)
+      await send("Input.dispatchMouseEvent", {
+        type: "mouseMoved",
+        x: box.x - 6 + i * 2,
+        y: box.y,
+      });
+    await sleep(400);
   }
   if (step.drag) {
     // {"drag": {"from": sel, "to": sel}} — pointer drag in small steps (dnd-kit needs movement)

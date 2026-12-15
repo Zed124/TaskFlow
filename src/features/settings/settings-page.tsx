@@ -1,15 +1,17 @@
+import { useEffect } from "react";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/cn";
 import { ACCENTS, WEEK_STARTS, type Accent, type WeekStart } from "@/domain/settings";
 import { errorMessage } from "@/lib/errors";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { Switch } from "@/components/ui/switch";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useSetting } from "./use-settings";
 import { Row, Section } from "./settings-rows";
 import { DesktopSettings } from "./desktop-settings";
 import { BackupSettings } from "@/features/backup/components/backup-settings";
 import { ThemePicker } from "./theme-picker";
+import { SidebarSettings } from "./sidebar-settings";
 import { AccountSettings } from "@/features/account/account-settings";
 import { UpdateSettings } from "@/features/updates/update-settings";
 
@@ -26,12 +28,16 @@ const SWATCH: Record<Accent, string> = {
 
 export function SettingsPage() {
   const { t } = useTranslation();
+  const [params] = useSearchParams();
+  const section = params.get("section");
+  useEffect(() => {
+    if (section) document.getElementById(`settings-${section}`)?.scrollIntoView();
+  }, [section]);
   const [theme, setTheme, themeState] = useSetting("ui.theme");
   const [accent, setAccent, accentState] = useSetting("ui.accent");
   const [density, setDensity, densityState] = useSetting("ui.density");
-  const [collapsed, setCollapsed, collapsedState] = useSetting("ui.sidebarCollapsed");
   const [weekStart, setWeekStart] = useSetting("ui.weekStartsOn");
-  const error = themeState.error ?? accentState.error ?? densityState.error ?? collapsedState.error;
+  const error = themeState.error ?? accentState.error ?? densityState.error;
 
   return (
     <div className="mx-auto w-full max-w-2xl px-(--tf-page-x) py-8">
@@ -93,15 +99,7 @@ export function SettingsPage() {
         </Row>
       </Section>
 
-      <Section title={t("settings.sidebar.title")}>
-        <Row
-          label={t("settings.sidebar.collapsed")}
-          hint={t("settings.sidebar.collapsedHint")}
-          htmlFor="sidebar-collapsed"
-        >
-          <Switch id="sidebar-collapsed" checked={collapsed} onCheckedChange={setCollapsed} />
-        </Row>
-      </Section>
+      <SidebarSettings />
 
       <Section title={t("settings.calendar.title")}>
         <Row label={t("settings.calendar.weekStart")} hint={t("settings.calendar.weekStartHint")}>

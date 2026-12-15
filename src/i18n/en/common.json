@@ -47,7 +47,11 @@
     "settings": "Settings",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
-    "primary": "Primary navigation"
+    "primary": "Primary navigation",
+    "hide": "Hide “{{label}}” from sidebar",
+    "hidden": "Hidden tabs",
+    "showAll": "Show all tabs",
+    "customize": "Customize sidebar…"
   },
   "topbar": {
     "search": "Search or run a command",
@@ -189,13 +193,29 @@
       "otherTask": "Timer is running on “{{title}}”. Starting here stops that one."
     },
     "actions": {
-      "open": "Open task",
       "delete": "Delete task",
       "deleteConfirmTitle": "Delete “{{title}}”?",
       "deleteConfirmBody": "The task and its subtasks move out of your lists. Their history is kept, and you can restore the task from the notification that follows.",
       "deleted": "Task deleted",
       "archived": "Task archived",
       "restored": "Task restored"
+    },
+    "menu": {
+      "edit": "Edit task",
+      "stopTimer": "Stop timer",
+      "due": "Due date",
+      "dueToday": "Today",
+      "dueTomorrow": "Tomorrow",
+      "dueNextWeek": "Next week",
+      "dueNone": "No due date",
+      "project": "Move to project",
+      "category": "Category",
+      "duplicate": "Duplicate",
+      "copyTitle": "{{title}} (copy)",
+      "duplicated": "Task duplicated",
+      "copyText": "Copy title",
+      "titleCopied": "Title copied",
+      "copyFailed": "Couldn't copy the title to the clipboard"
     },
     "stamp": {
       "opened": "Opened {{date}}",
@@ -335,7 +355,7 @@
     "themes": {
       "system": {
         "name": "System",
-        "hint": "Matches Windows"
+        "hint": "Matches {{os}}"
       },
       "light": {
         "name": "Light",
@@ -361,7 +381,10 @@
     "sidebar": {
       "title": "Sidebar",
       "collapsed": "Collapsed sidebar",
-      "collapsedHint": "Show icons only. Toggle any time with Ctrl+B."
+      "collapsedHint": "Show icons only. Toggle any time with {{mod}}+B.",
+      "tabs": "Tabs",
+      "tabsHint": "Choose which pages appear in the sidebar. Hidden pages stay available from search ({{mod}}+K). You can also right-click a tab to hide it.",
+      "dashboardFixed": "Always shown"
     },
     "later": {
       "title": "More settings",
@@ -388,17 +411,17 @@
       }
     },
     "windows": {
-      "title": "Windows",
-      "closeToTray": "Keep running in the tray when closed",
-      "closeToTrayHint": "The close button hides TaskFlow to the system tray so reminders and timers keep working. Quit from the tray menu.",
-      "startup": "Start with Windows",
-      "startupHint": "Opens TaskFlow in the tray when you sign in.",
+      "title": "{{os}}",
+      "closeToTray": "Keep running in the {{tray}} when closed",
+      "closeToTrayHint": "The close button hides TaskFlow to the {{tray}} so reminders and timers keep working. Quit from the {{tray}} menu.",
+      "startup": "Start with {{os}}",
+      "startupHint": "Opens TaskFlow in the {{tray}} when you sign in.",
       "startupFailed": "Couldn't change the startup setting: {{message}}"
     },
     "notifications": {
       "title": "Notifications",
       "enabled": "Desktop notifications",
-      "enabledHint": "Windows notifications for the reminders below. Each one is shown only once.",
+      "enabledHint": "{{os}} notifications for the reminders below. Each one is shown only once.",
       "reminders": "Due-time reminders",
       "remindersHint": "For tasks that have a due time.",
       "lead": "When to remind",
@@ -411,11 +434,11 @@
       "digestHint": "One notification a day listing what is due and overdue, only when there is something.",
       "digestTime": "Summary time",
       "test": "Test",
-      "testHint": "Check that Windows shows TaskFlow notifications (Focus Assist can hide them).",
+      "testHint": "Check that {{os}} shows TaskFlow notifications (Focus or Do Not Disturb can hide them).",
       "sendTest": "Send test notification",
       "testTitle": "TaskFlow notifications work",
       "testBody": "You'll see reminders like this one.",
-      "blocked": "Windows didn't allow the notification. Check Settings → System → Notifications."
+      "blocked": "{{os}} didn't allow the notification. Check {{notificationSettings}}."
     },
     "account": {
       "title": "Account",
@@ -711,7 +734,7 @@
     "now": "Back up now",
     "nowDone": "Backup saved: {{name}}",
     "export": "Export backup…",
-    "exportHint": "Save a complete backup (.json) anywhere, for example to move TaskFlow to another PC.",
+    "exportHint": "Save a complete backup (.json) anywhere, for example to move TaskFlow to another computer.",
     "exported": "Exported backup ({{size}})",
     "restore": "Restore from backup…",
     "restoreHint": "Replaces all current data with a backup file. A safety backup is saved first.",
@@ -737,13 +760,13 @@
     "title": "Welcome to TaskFlow",
     "intro": "A calm, local-first place for your tasks. It works offline, syncs when you're signed in, and keeps a full history of what you've done.",
     "step1Title": "Capture quickly",
-    "step1": "Press Ctrl+N for a new task, or type into Quick Add: “Call dentist tomorrow 9am !high #health”.",
+    "step1": "Press {{mod}}+N for a new task, or type into Quick Add: “Call dentist tomorrow 9am !high #health”.",
     "step2Title": "Find anything",
-    "step2": "Ctrl+K searches tasks, projects and notes, and runs commands like “Go to Board”.",
+    "step2": "{{mod}}+K searches tasks, projects and notes, and runs commands like “Go to Board”.",
     "step3Title": "Plan and reflect",
     "step3": "Use My Day, the Board and the Calendar to plan. Start the timer on a task to track real work, and see trends in Analytics.",
     "step4Title": "Safe by default",
-    "step4": "Changes can be undone with Ctrl+Z, and TaskFlow backs itself up daily to Documents\\TaskFlow Backups.",
+    "step4": "Changes can be undone with {{mod}}+Z, and TaskFlow backs itself up daily to the TaskFlow Backups folder in Documents.",
     "samples": "Add a few example tasks to explore",
     "samplesHint": "Creates a small “Getting started” project you can delete any time.",
     "start": "Get started",
@@ -831,10 +854,10 @@
     "restoreParentFirst": "Restore “{{title}}” first",
     "purge": "Delete forever",
     "purgeTitle": "Delete “{{title}}” forever?",
-    "purgeBody": "The task, its subtasks and their history (completions, tracked time and activity) are removed for good, on this PC and (if you're signed in) from your account. This can't be undone.",
+    "purgeBody": "The task, its subtasks and their history (completions, tracked time and activity) are removed for good, on this {{device}} and (if you're signed in) from your account. This can't be undone.",
     "purgeAllTitle_one": "Delete {{count}} task forever?",
     "purgeAllTitle_other": "Delete {{count}} tasks forever?",
-    "purgeAllBody": "Everything in Recently deleted, with subtasks and history, is removed for good, on this PC and (if you're signed in) from your account. This can't be undone.",
+    "purgeAllBody": "Everything in Recently deleted, with subtasks and history, is removed for good, on this {{device}} and (if you're signed in) from your account. This can't be undone.",
     "purged": "Task deleted forever",
     "purgedAll_one": "{{count}} task deleted forever",
     "purgedAll_other": "{{count}} tasks deleted forever",

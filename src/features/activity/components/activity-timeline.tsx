@@ -1,3 +1,4 @@
+import { Kbd } from "@/components/ui/kbd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pencil } from "lucide-react";
@@ -56,7 +57,7 @@ export function ActivityTimeline({ taskId }: { taskId: string }) {
           className="px-3 py-2 text-sm text-fg placeholder:text-fg-subtle"
         />
         <div className="flex items-center justify-end gap-2 px-2 pb-2">
-          <span className="text-2xs text-fg-subtle">Ctrl+Enter</span>
+          <Kbd keys={["Ctrl", "Enter"]} />
           <Button
             size="sm"
             variant="primary"

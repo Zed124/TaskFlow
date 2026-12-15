@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "com.taskflow.desktop",
+  "bundle": {
+    "targets": ["app", "dmg"],
+    "longDescription": "TaskFlow is a calm, local-first task manager: tasks, projects, a board, calendar and timeline, time tracking, analytics, reminders and automatic backups. Works offline; sign in to sync across devices, or use it as a guest with data kept only on this Mac.",
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    }
+  }
+}

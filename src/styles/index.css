@@ -10,10 +10,13 @@
  */
 
 @theme {
-  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  /* Segoe UI on Windows, San Francisco (-apple-system) on a Mac. */
+  --font-sans:
+    "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", -apple-system, system-ui, sans-serif;
   --font-display:
-    "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+    "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", -apple-system, system-ui,
+    sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, Menlo, monospace;
 
   --text-2xs: 11px;
   --text-2xs--line-height: 16px;

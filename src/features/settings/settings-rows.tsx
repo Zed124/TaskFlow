@@ -1,8 +1,17 @@
 import type { ReactNode } from "react";
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({
+  id,
+  title,
+  children,
+}: {
+  /** Lets other pages link here: /settings?section=<id>. */
+  id?: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="mb-8">
+    <section id={id ? `settings-${id}` : undefined} className="mb-8 scroll-mt-4">
       <h2 className="mb-2 font-display text-sm font-semibold text-fg">{title}</h2>
       <div className="divide-y divide-line rounded-md border border-line bg-surface px-4">
         {children}

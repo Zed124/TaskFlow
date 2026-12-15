@@ -80,6 +80,19 @@ export function useTaskActions() {
     },
   );
 
+  const duplicate = useServiceMutation(
+    (s, v: { id: string; title: string }) => s.tasks.duplicate(v.id, { title: v.title }),
+    {
+      onSuccess: (task) =>
+        notify(
+          t("tasks.menu.duplicated"),
+          record(t("undo.labels.create", { title: task.title }), () =>
+            services.tasks.delete(task.id),
+          ),
+        ),
+    },
+  );
+
   const restore = useServiceMutation((s, id: string) => s.tasks.restore(id), {
     onSuccess: () => toast.info(t("tasks.actions.restored")),
   });
@@ -134,6 +147,7 @@ export function useTaskActions() {
     update,
     setStatus,
     addSubtask,
+    duplicate,
     archive,
     unarchive,
     remove,

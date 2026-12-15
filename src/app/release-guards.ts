@@ -1,3 +1,5 @@
+import { isModKey } from "@/lib/platform";
+
 /**
  * In release builds the webview should feel like an app, not a browser:
  * - no browser reload (F5 / Ctrl+R / Ctrl+Shift+R), which would drop in-memory state such as the
@@ -13,8 +15,8 @@ export function installReleaseGuards(): void {
     "keydown",
     (e) => {
       const key = e.key.toLowerCase();
-      const reload = e.key === "F5" || (e.ctrlKey && key === "r");
-      const print = e.ctrlKey && key === "p";
+      const reload = e.key === "F5" || (isModKey(e) && key === "r");
+      const print = isModKey(e) && key === "p";
       if (reload || print) e.preventDefault();
     },
     { capture: true },

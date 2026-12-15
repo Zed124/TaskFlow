@@ -1,3 +1,40 @@
+# TaskFlow 1.3.0: Mac version, full right-click menu, customizable sidebar
+
+## TaskFlow for Mac
+
+TaskFlow now runs on macOS 11 (Big Sur) or later, on Apple Silicon and Intel Macs. Sign in with
+the same account and your tasks sync between your Windows PCs and your Macs.
+
+- Download `TaskFlow_1.3.0_aarch64.dmg` (Apple Silicon, M1 and later) or `TaskFlow_1.3.0_x64.dmg`
+  (Intel), open it and drag TaskFlow into **Applications**.
+- TaskFlow isn't notarized by Apple yet, so the first time macOS says it can't be opened: open
+  **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
+- Shortcuts use ⌘ instead of Ctrl, TaskFlow sits in the menu bar instead of the tray, and your
+  sign-in is kept in the Keychain. After an update macOS may ask once whether TaskFlow may use
+  it; choose **Always Allow**.
+- The Mac version updates itself like the Windows one.
+
+## Full right-click menu for tasks
+
+Right-click any task to:
+
+- **Edit** it (opens the task panel), mark it complete, or start and stop the timer on it
+- Change its **status**, **priority**, **due date** (today, tomorrow, next week or none),
+  **project** or **category**
+- **Duplicate** it (subtasks included), **copy its title**, archive or delete it
+
+## Choose what's in the sidebar
+
+Right-click a sidebar tab and choose **Hide** to remove pages you don't use. Bring them back from
+the same menu (**Hidden tabs**) or in **Settings → Sidebar**. The Dashboard always stays; hidden
+pages are still reachable from search (Ctrl+K).
+
+## Upgrading
+
+Windows: nothing to do, TaskFlow 1.2.1 updates itself.
+
+---
+
 # TaskFlow 1.2.1
 
 ## Automatic updates

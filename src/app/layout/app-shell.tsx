@@ -21,6 +21,7 @@ import { useUiStore } from "../ui-store";
 import { useUndo } from "../use-undo";
 import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
+import { isModKey } from "@/lib/platform";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   return (
@@ -48,7 +49,7 @@ export function AppShell() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!isModKey(event) || event.shiftKey || event.altKey) return;
       const key = event.key.toLowerCase();
       if (key === "k") {
         // Works from anywhere, including text fields.
@@ -58,7 +59,7 @@ export function AppShell() {
         event.preventDefault();
         openCreate();
       } else if (key === "z" && !isEditableTarget(event.target)) {
-        // In text fields Ctrl+Z stays the browser's text undo.
+        // In text fields Ctrl+Z (⌘Z) stays the browser's text undo.
         event.preventDefault();
         void undoLast();
       } else if (key === "b" && !isEditableTarget(event.target)) {

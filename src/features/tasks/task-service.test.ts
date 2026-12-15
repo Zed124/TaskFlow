@@ -364,3 +364,61 @@ describe("archiving", () => {
     expect(await events(t.id)).toEqual(["created", "archived", "unarchived"]);
   });
 });
+
+describe("duplicating", () => {
+  it("copies a task and its subtasks as new to-dos, without their history", async () => {
+    const project = await services.projects.create({ name: "Home" });
+    const source = await services.tasks.create({
+      title: "Plan trip",
+      description: "Summer",
+      priority: "high",
+      dueDate: "2026-12-01",
+      dueTime: "10:00",
+      projectId: project.id,
+    });
+    const sub = await services.tasks.addSubtask(source.id, "Book flights");
+    await services.tasks.setStatus(sub.id, "completed");
+    await services.tasks.setStatus(source.id, "in_progress");
+
+    const copy = await services.tasks.duplicate(source.id, { title: "Plan trip (copy)" });
+
+    expect(copy).toMatchObject({
+      title: "Plan trip (copy)",
+      description: "Summer",
+      priority: "high",
+      dueDate: "2026-12-01",
+      dueTime: "10:00",
+      projectId: project.id,
+      status: "todo",
+      parentId: null,
+    });
+    expect(copy.id).not.toBe(source.id);
+    const details = await services.tasks.getDetails(copy.id);
+    expect(details?.subtasks).toEqual([
+      expect.objectContaining({ title: "Book flights", status: "todo", parentId: copy.id }),
+    ]);
+    expect(details?.completions).toEqual([]);
+    expect(await events(copy.id)).toEqual(["created", "subtask_added"]);
+    // The original is untouched.
+    expect((await services.tasks.get(source.id))?.status).toBe("in_progress");
+  });
+
+  it("copies a subtask under the same parent", async () => {
+    const parent = await services.tasks.create({ title: "Parent" });
+    const sub = await services.tasks.addSubtask(parent.id, "Child");
+    const copy = await services.tasks.duplicate(sub.id, { title: "Child (copy)" });
+    expect(copy.parentId).toBe(parent.id);
+    const details = await services.tasks.getDetails(parent.id);
+    expect(details?.subtasks.map((t) => t.title)).toEqual(["Child", "Child (copy)"]);
+  });
+
+  it("needs a title and an existing task", async () => {
+    const task = await services.tasks.create({ title: "x" });
+    await expect(services.tasks.duplicate(task.id, { title: " " })).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    await expect(services.tasks.duplicate("missing", { title: "y" })).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+  });
+});

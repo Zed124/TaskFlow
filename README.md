@@ -4,18 +4,18 @@
 
 # TaskFlow
 
-**A fast, keyboard-friendly task manager for Windows that works offline and syncs when you sign in.**
+**A fast, keyboard-friendly task manager for Windows and macOS that works offline and syncs when you sign in.**
 
-Sign in with an email and password to have your tasks on every device, or use it as a guest and keep everything on this PC. Either way the app works fully offline, and there's no tracking.
+Sign in with an email and password to have your tasks on every device, or use it as a guest and keep everything on this computer. Either way the app works fully offline, and there's no tracking.
 
-![Version](https://img.shields.io/badge/version-1.2.1-8b5cf6)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4)
+![Version](https://img.shields.io/badge/version-1.3.0-8b5cf6)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20%7C%20macOS%2011%2B-0078d4)
 ![Tauri](https://img.shields.io/badge/Tauri-2-24c8db?logo=tauri&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-local-003b57?logo=sqlite&logoColor=white)
 
-**[Download 1.2.1](https://github.com/Zed124/TaskFlow/releases/latest)** · [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Docs](#documentation)
+**[Download 1.3.0](https://github.com/Zed124/TaskFlow/releases/latest)** · [Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [How it works](#how-it-works) · [Docs](#documentation)
 
 <br />
 
@@ -26,28 +26,28 @@ Sign in with an email and password to have your tasks on every device, or use it
 ## Why TaskFlow
 
 Most task apps either live in the browser or want your data on their servers. TaskFlow is a native
-Windows app that starts instantly, sits in the tray, and remembers everything you did, including
+desktop app for Windows and macOS that starts instantly, sits in the tray (or the menu bar), and remembers everything you did, including
 every status change, every completion and every minute you tracked. With an account it syncs to
-your own private cloud database and nowhere else; as a guest it never leaves your PC.
+your own private cloud database and nowhere else; as a guest it never leaves your computer.
 
 - **Your history is kept.** Reopening a task never erases the earlier completion. Every change is recorded in the task's history.
 - **Two kinds of time, kept separate.** Time a task spent _in progress_ is measured automatically from status changes. Time you actually _worked_ comes from the manual timer. The two are never added together.
-- **Built for the keyboard.** Quick Add understands dates, times, priorities, projects and categories. Ctrl+K opens search and commands, and Ctrl+Z undoes your last change.
+- **Built for the keyboard.** Quick Add understands dates, times, priorities, projects and categories. Ctrl+K (⌘K on a Mac) opens search and commands, and Ctrl+Z (⌘Z) undoes your last change. Right-click any task to edit, reschedule, move, duplicate or delete it.
 
 ## Features
 
-|                            |                                                                                                                                                 |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 📝 **Tasks**               | Status, priority, due date and time, project, category, description, notes and subtasks, with a full change history and your own timeline notes |
-| ⚡ **Quick Add**           | Type `Call dentist tomorrow 9am !high #health @home` and the date, time, priority, category and project are filled in for you                   |
-| 🗂️ **Views**               | Dashboard (customizable), My Day, Upcoming, Overdue, In progress, Completed, All tasks with filters, Board, Calendar (month and week), Timeline |
-| 📁 **Organize**            | Projects with progress bars and archiving, color-coded categories                                                                               |
-| ⏱️ **Time tracking**       | Start, pause, resume and stop a work timer from the app or the tray                                                                             |
-| 📊 **Analytics**           | Completed vs. created trends, lead time, time in progress, tracked work and priority mix, by day, week or month                                 |
-| 🪟 **Windows integration** | System tray with timer controls, close to tray, start with Windows, due-time reminders, overdue alerts, daily summary, single instance          |
-| 🛟 **Data safety**         | Automatic daily backups with retention, export, checked restore with a safety copy, CSV export, undo                                            |
-| 🎨 **Themes**              | Light, Dark, Midnight, Dusk and Paper, or System to follow Windows. The whole app follows, title bar included, with seven accent colors         |
-| ♿ **Accessible**          | Every page passes axe-core WCAG 2.1 A/AA checks, contrast is at least 4.5:1, and everything works by keyboard                                   |
+|                            |                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 📝 **Tasks**               | Status, priority, due date and time, project, category, description, notes and subtasks, with a full change history and your own timeline notes   |
+| ⚡ **Quick Add**           | Type `Call dentist tomorrow 9am !high #health @home` and the date, time, priority, category and project are filled in for you                     |
+| 🗂️ **Views**               | Dashboard (customizable), My Day, Upcoming, Overdue, In progress, Completed, All tasks with filters, Board, Calendar (month and week), Timeline   |
+| 📁 **Organize**            | Projects with progress bars and archiving, color-coded categories                                                                                 |
+| ⏱️ **Time tracking**       | Start, pause, resume and stop a work timer from the app or the tray                                                                               |
+| 📊 **Analytics**           | Completed vs. created trends, lead time, time in progress, tracked work and priority mix, by day, week or month                                   |
+| 🪟 **Desktop integration** | Tray (menu bar on a Mac) with timer controls, close to tray, start at sign-in, due-time reminders, overdue alerts, daily summary, single instance |
+| 🛟 **Data safety**         | Automatic daily backups with retention, export, checked restore with a safety copy, CSV export, undo                                              |
+| 🎨 **Themes**              | Light, Dark, Midnight, Dusk and Paper, or System to follow your OS. The whole app follows, title bar included, with seven accent colors           |
+| ♿ **Accessible**          | Every page passes axe-core WCAG 2.1 A/AA checks, contrast is at least 4.5:1, and everything works by keyboard                                     |
 
 ## Screenshots
 
@@ -101,6 +101,8 @@ your own private cloud database and nowhere else; as a guest it never leaves you
 
 ## Keyboard
 
+On a Mac, use <kbd>⌘</kbd> wherever this table says <kbd>Ctrl</kbd>.
+
 | Shortcut                          | Action                                  |
 | --------------------------------- | --------------------------------------- |
 | <kbd>Ctrl</kbd> + <kbd>K</kbd>    | Search tasks and projects, run commands |
@@ -125,24 +127,31 @@ All parts are optional and can go anywhere in the text.
 
 ### Install
 
-Download `TaskFlow_1.2.1_x64-setup.exe` from the [latest release](https://github.com/Zed124/TaskFlow/releases/latest)
-and run it. It installs for your user only, so no administrator rights are needed. An `.msi` is
-also available.
+**Windows:** download `TaskFlow_<version>_x64-setup.exe` from the
+[latest release](https://github.com/Zed124/TaskFlow/releases/latest) and run it. It installs for
+your user only, so no administrator rights are needed. An `.msi` is also available. The installer
+isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC". Choose
+**More info**, then **Run anyway**.
 
-From 1.2.1 on, TaskFlow updates itself: it downloads new versions in the background and installs
-them the next time you restart or quit it (Settings → Updates).
+**macOS (11 Big Sur or later):** download `TaskFlow_<version>_aarch64.dmg` for Apple Silicon
+(M1 and later) or `TaskFlow_<version>_x64.dmg` for an Intel Mac, open it and drag TaskFlow into
+**Applications** (updates can't install while it runs from the disk image). TaskFlow isn't
+notarized by Apple yet, so the first time macOS says it can't be opened: open
+**System Settings → Privacy & Security**, scroll down and choose **Open Anyway**. After an update,
+macOS may ask once whether TaskFlow may use your saved sign-in in the Keychain; choose
+**Always Allow**.
 
-The installer isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC".
-Choose **More info**, then **Run anyway**.
+TaskFlow updates itself on both: it downloads new versions in the background and installs them the
+next time you restart or quit it (Settings → Updates).
 
-### Your tasks on every PC
+### Your tasks on every computer
 
 On first launch, sign in or create an account (email and password), and TaskFlow keeps your tasks
-in sync on every PC you sign in on. It still works offline; changes sync when you're back online.
-If you already have tasks on a PC, TaskFlow asks whether to combine them with your account.
+in sync on every computer you sign in on, Windows or Mac. It still works offline; changes sync when you're back online.
+If you already have tasks on a computer, TaskFlow asks whether to combine them with your account.
 
 Prefer not to have an account? Choose **Continue without an account**. Your tasks then stay only on
-that PC, so keep automatic backups on. You can sign in later from **Settings → Account** and your
+that computer, so keep automatic backups on. You can sign in later from **Settings → Account** and your
 tasks come with you. A backup file (**Settings → Backups and data → Export backup…**) still works
 for a one-time copy.
 
@@ -197,9 +206,28 @@ The first `npm run tauri dev` takes several minutes while Rust compiles everythi
 start in seconds. `npm run tauri build` puts the setup `.exe` and the `.msi` in
 `src-tauri\target\release\bundle\`.
 
-Your data lives in `%APPDATA%\com.taskflow.app`, and automatic backups go to
+Your data lives in `%APPDATA%\com.taskflow.app` (on a Mac,
+`~/Library/Application Support/com.taskflow.desktop`), and automatic backups go to
 `Documents\TaskFlow Backups`. The development app and an installed copy on the same PC share
-that data.
+that data. Building for macOS needs a Mac with Xcode's command line tools; releases are built by
+GitHub Actions instead (below).
+
+#### Releasing
+
+Releases are built by GitHub Actions on Windows and macOS (`.github/workflows/release.yml`). Bump
+the version in `package.json` and `src-tauri/Cargo.toml`, add a `# TaskFlow <version>: <title>`
+section at the top of `RELEASE_NOTES.md`, commit, push, then run:
+
+```powershell
+powershell -File scripts/release.ps1
+```
+
+It checks everything and pushes the version tag; about 15 minutes later the release is published
+with `latest.json`, and installed copies update to it. Once, before the first release, store the
+update signing key as a repository secret (GitHub → Settings → Secrets and variables → Actions →
+New repository secret, named `TAURI_SIGNING_PRIVATE_KEY`, with the contents of
+`%USERPROFILE%\.tauri\taskflow-updater.key`). To check that everything still builds without
+releasing, run the **Release** workflow by hand from the Actions tab.
 
 #### Working on more than one PC
 
@@ -242,14 +270,14 @@ npm run a11y         # accessibility audit (with the app running)
 
 ## Documentation
 
-| Document                                               | What's in it                                             |
-| ------------------------------------------------------ | -------------------------------------------------------- |
-| [Architecture](docs/architecture.md)                   | Layers, database bridge, app lifecycle, testing strategy |
-| [Database](docs/database.md)                           | Schema, invariants, event types                          |
-| [Roadmap](docs/roadmap.md)                             | What each phase delivered and what's next                |
-| [Manual test checklist](docs/manual-test-checklist.md) | Windows-only behavior: tray, autostart, notifications    |
-| [Release notes](RELEASE_NOTES.md)                      | What's new in each version, and known limitations        |
-| [AGENTS.md](AGENTS.md)                                 | Conventions and rules for contributors and coding agents |
+| Document                                               | What's in it                                              |
+| ------------------------------------------------------ | --------------------------------------------------------- |
+| [Architecture](docs/architecture.md)                   | Layers, database bridge, app lifecycle, testing strategy  |
+| [Database](docs/database.md)                           | Schema, invariants, event types                           |
+| [Roadmap](docs/roadmap.md)                             | What each phase delivered and what's next                 |
+| [Manual test checklist](docs/manual-test-checklist.md) | Desktop behavior: tray, autostart, notifications, updates |
+| [Release notes](RELEASE_NOTES.md)                      | What's new in each version, and known limitations         |
+| [AGENTS.md](AGENTS.md)                                 | Conventions and rules for contributors and coding agents  |
 
 ## Roadmap
 

@@ -1,4 +1,5 @@
-//! Windows desktop integration: system tray, close-to-tray, quit flow and window visibility.
+//! Desktop integration: system tray (menu bar on macOS), close-to-tray, quit flow and window
+//! visibility.
 //!
 //! Business logic stays in TypeScript. Rust only owns what the OS requires:
 //! - the tray icon and its menu (actions are forwarded to the frontend as events),
@@ -11,7 +12,7 @@ use std::time::Duration;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Emitter, Manager, Runtime, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, Runtime, WindowEvent};
 
 pub const MAIN_WINDOW: &str = "main";
 pub const TRAY_ID: &str = "main";
@@ -217,6 +218,24 @@ pub fn on_window_event<R: Runtime>(window: &tauri::Window<R>, event: &WindowEven
         } else {
             request_quit(window.app_handle());
         }
+    }
+}
+
+/// App-level events.
+/// - A quit the OS asks for (⌘Q or Quit in the macOS app menu, signing out) goes through the same
+///   flush as the tray's Quit. Our own `exit(0)` carries a code, so it passes through.
+/// - macOS: clicking the Dock icon while the window is hidden in the menu bar shows it again.
+pub fn on_run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
+    match event {
+        RunEvent::ExitRequested {
+            code: None, api, ..
+        } if !app.state::<DesktopState>().quitting.load(Ordering::SeqCst) => {
+            api.prevent_exit();
+            request_quit(app);
+        }
+        #[cfg(target_os = "macos")]
+        RunEvent::Reopen { .. } => show_main(app),
+        _ => {}
     }
 }
 

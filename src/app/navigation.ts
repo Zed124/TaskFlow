@@ -160,3 +160,13 @@ export function findNavItem(pathname: string): NavItem | undefined {
     navItems.find((item) => item.path !== "/" && pathname.startsWith(`${item.path}/`))
   );
 }
+
+/** The dashboard is always in the sidebar; every other tab can be hidden (Settings → Sidebar). */
+export function canHideNavItem(item: NavItem): boolean {
+  return item.id !== "dashboard";
+}
+
+/** Sidebar items without the ones the user hid (unknown ids are ignored). */
+export function visibleNavItems(hidden: readonly string[]): NavItem[] {
+  return navItems.filter((item) => !canHideNavItem(item) || !hidden.includes(item.id));
+}
